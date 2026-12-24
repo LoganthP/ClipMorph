@@ -1,9 +1,9 @@
-name: Publish Windows v0.4.0
+name: Verify published Windows v0.4.0
 on:
   push:
     branches: [release/windows-v0.4.0]
 permissions:
-  contents: write
+  contents: read
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -20,7 +20,6 @@ jobs:
           hash=32ee2980f9369c4e1db9d177f83e1b390a299023aeba2a43043558b66e56553e
           echo "$hash  $exe" | sha256sum -c -
           file "$exe" | grep PE32
-          gh release create v0.4.0 "$exe" --target 985496f0a2e5844c9c585e4195423dba8dabcbf4 --latest --title "ClipMorph v0.4.0" --notes "Windows 10/11 x64 installer (unsigned). SHA-256: $hash"
           curl -fsSL --retry 4 --retry-all-errors "https://github.com/LoganthP/ClipMorph/releases/download/v0.4.0/$exe" -o /tmp/download.exe
           echo "$hash  /tmp/download.exe" | sha256sum -c -
           gh release view v0.4.0 --json url,assets,isDraft

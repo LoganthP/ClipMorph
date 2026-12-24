@@ -251,7 +251,9 @@ pub(crate) mod tests {
         );
         let mut other = picture(800, 600, 1);
         other.rgba.reverse();
-        other.rgba.chunks_exact_mut(4).for_each(|p| p[3] = 255);
+        for p in other.rgba.as_chunks_mut::<4>().0 {
+            p[3] = 255;
+        }
         let c = phash(&to_buffer(&other).unwrap());
         assert!((a ^ c).count_ones() > NEAR_DUPLICATE);
     }

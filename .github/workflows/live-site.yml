@@ -1,6 +1,8 @@
 name: Live website checks
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/live-site.yml']
   push:
     branches: [main]
     paths: ['.github/workflows/live-site.yml']
@@ -26,7 +28,12 @@ jobs:
             p.on('pageerror',e=>errors.push(e.message))
             p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
             const check=async(name,fn)=>{try{await fn();console.log('PASS',name)}catch(e){errors.push(name);console.error(name,e.message)}}
-            await p.goto('https://loganthp.github.io/ClipMorph/')
+            const url='https://loganthp.github.io/ClipMorph/'
+            for(let i=0;i<12;i++){
+              await p.goto(url+'?check='+process.env.GITHUB_RUN_ID+'-'+i)
+              if(await q('a[href$="ClipMorph_0.4.0_x64-setup.exe"]').count()) break
+              await new Promise(resolve=>setTimeout(resolve,5000))
+            }
             await check('skip',async()=>{await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForURL('**/#main')})
             for(const a of await q('a[href^="#"]:not(.skip)').all())await check(await a.innerText(),async()=>{let h=await a.getAttribute('href');await a.click();assert(p.url().endsWith(h));assert.equal(await q(h).count(),1)})
             for(const g of ['kinds','samples','langs'])await check(g,async()=>{for(const b of await q('#'+g+' button').all()){await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true')}})
@@ -64,5 +71,5 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1)})
           JS
       - run: |
-          curl -fsSL --retry 3 https://github.com/LoganthP/ClipMorph/releases/download/v0.3.0/ClipMorph_0.3.0_x64-setup.exe -o setup.exe
-          echo '2ec5c59e5043bb62bd8958303d93e8fd0c104cb7f459e37b49048b93c37f2fd6  setup.exe' | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/LoganthP/ClipMorph/releases/download/v0.4.0/ClipMorph_0.4.0_x64-setup.exe -o setup.exe
+          echo '32ee2980f9369c4e1db9d177f83e1b390a299023aeba2a43043558b66e56553e  setup.exe' | sha256sum -c -
