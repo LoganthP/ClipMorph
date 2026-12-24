@@ -1,5 +1,5 @@
 // Copies the finished installers into website/downloads and writes their names, version and SHA-256
-// into the page. Run after building:  node scripts/update-website.mjs path/to/folder-with-installers
+// into the page and README.md. Run after building:  node scripts/update-website.mjs path/to/folder-with-installers
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,3 +24,5 @@ for (const [name, file] of Object.entries(files)) {
 }
 page = page.replace(/Version \d+\.\d+\.\d+/, `Version ${version}`);
 writeFileSync("website/index.html", page);
+const readme = readFileSync("README.md", "utf8");
+writeFileSync("README.md", readme.replaceAll(/ClipMorph_\d+\.\d+\.\d+_/g, `ClipMorph_${version}_`));
