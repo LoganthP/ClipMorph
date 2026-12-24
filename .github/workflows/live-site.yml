@@ -29,7 +29,17 @@ jobs:
             await p.goto('https://loganthp.github.io/ClipMorph/')
             await check('skip',async()=>{await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForURL('**/#main')})
             for(const a of await q('a[href^="#"]:not(.skip)').all())await check(await a.innerText(),async()=>{let h=await a.getAttribute('href');await a.click();assert(p.url().endsWith(h));assert.equal(await q(h).count(),1)})
-            for(const g of ['kinds','samples','swatches','langs'])await check(g,async()=>{for(const b of await q('#'+g+' button').all()){await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true')}})
+            for(const g of ['kinds','samples','langs'])await check(g,async()=>{for(const b of await q('#'+g+' button').all()){await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true')}})
+            await check('swatches',async()=>{
+              const colours=await q('#swatches button').evaluateAll(nodes=>nodes.map(b=>b.dataset.c))
+              assert.equal(colours.length,36)
+              for(const hex of colours){
+                const b=q('#swatches [data-c="'+hex+'"]')
+                await b.click()
+                assert.equal(await b.getAttribute('aria-pressed'),'true')
+                assert.equal(await q('#picked-name').innerText(),hex)
+              }
+            })
             await check('vault',async()=>{
               await q('#kinds button').first().click()
               await q('#find').fill('stage crew');assert.equal(await q('#clips li.clip').count(),1);await q('#find').fill('')
