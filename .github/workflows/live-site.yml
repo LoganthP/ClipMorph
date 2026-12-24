@@ -1,0 +1,58 @@
+name: Live website checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live-site.yml']
+  workflow_run:
+    workflows: ['ClipMorph Pages']
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: npm install --no-save playwright@1.56.1
+      - run: |
+          node <<'JS'
+          const {chromium}=require('playwright'), assert=require('node:assert/strict'), hash=b=>require('crypto').createHash('sha256').update(b).digest('hex')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome'})
+            const p=await browser.newPage({reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write'],userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36'})
+            p.setDefaultTimeout(5000)
+            const errors=[], q=s=>p.locator(s), click=s=>q(s).click(), clip=()=>p.evaluate(()=>navigator.clipboard.readText())
+            p.on('pageerror',e=>errors.push(e.message))
+            p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+            const check=async(name,fn)=>{try{await fn();console.log('PASS',name)}catch(e){errors.push(name);console.error(name,e.message)}}
+            await p.goto('https://loganthp.github.io/ClipMorph/')
+            await check('skip',async()=>{await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForURL('**/#main')})
+            for(const a of await q('a[href^="#"]:not(.skip)').all())await check(await a.innerText(),async()=>{let h=await a.getAttribute('href');await a.click();assert(p.url().endsWith(h));assert.equal(await q(h).count(),1)})
+            for(const g of ['kinds','samples','swatches','langs'])await check(g,async()=>{for(const b of await q('#'+g+' button').all()){await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true')}})
+            await check('vault',async()=>{
+              await q('#kinds button').first().click()
+              await q('#find').fill('stage crew');assert.equal(await q('#clips li.clip').count(),1);await q('#find').fill('')
+              for(const b of await q('#slips button').all())await b.click()
+              for(const a of ['pin','copy','delete'])await q('[data-do='+a+']').first().click()
+              await click('#lock');await click('#unlock');await q('#locked').waitFor({state:'hidden'})
+              await click('#copy-hex');assert.equal(await clip(),await q('#picked-name').innerText())
+            })
+            await check('privacy',async()=>{await q('#reveal').press('End');assert.equal(await q('#reveal').inputValue(),'100')})
+            await check('screens',async()=>{await click('#next');await click('#prev')})
+            for(const b of await q('summary').all())await check(await b.innerText(),async()=>{await b.click();assert(await b.evaluate(e=>e.parentElement.open));await b.click()})
+            for(const b of await q('[data-sum]').all())await check('checksum',async()=>{await b.click();assert.equal(await clip(),await b.getAttribute('data-sum'))})
+            for(const a of await q('[data-download]').all())await check(await a.innerText(),async()=>{
+              const [d]=await Promise.all([p.waitForEvent('download'),a.click()])
+              const data=require('fs').readFileSync(await d.path())
+              console.log(d.suggestedFilename(),data.length,hash(data))
+              assert(data.length>1000)
+              if(d.suggestedFilename().endsWith('.exe'))assert.equal(hash(data),'2ec5c59e5043bb62bd8958303d93e8fd0c104cb7f459e37b49048b93c37f2fd6')
+            })
+            await browser.close()
+            assert.deepEqual(errors,[])
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - run: |
+          curl -fsSL --retry 3 https://github.com/LoganthP/ClipMorph/releases/download/v0.3.0/ClipMorph_0.3.0_x64-setup.exe -o setup.exe
+          echo '2ec5c59e5043bb62bd8958303d93e8fd0c104cb7f459e37b49048b93c37f2fd6  setup.exe' | sha256sum -c -
