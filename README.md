@@ -29,12 +29,6 @@
 
 <br/><br/>
 
-<img src="https://img.shields.io/github/license/LoganthP/ClipMorph?color=69B8AE" alt="License"/>
-<img src="https://img.shields.io/github/last-commit/LoganthP/ClipMorph?color=E98F72" alt="Last commit"/>
-<img src="https://img.shields.io/github/stars/LoganthP/ClipMorph?color=AFC6B2" alt="Stars"/>
-
-<br/><br/>
-
 [**🌐 Website**](https://loganthp.github.io/ClipMorph/) &nbsp;·&nbsp;
 [**📦 Install**](#-install) &nbsp;·&nbsp;
 [**✨ Features**](#-features) &nbsp;·&nbsp;
@@ -656,17 +650,14 @@ Issues and pull requests are welcome.
 <div align="center">
 
 <img src="assets/divider.svg" width="100%" alt=""/>
-
 <img src="branding/clipmorph-mark.svg" width="60" alt="ClipMorph app icon"/>
 
 **ClipMorph** · Your clipboard, evolved.
 
 <a href="https://loganthp.github.io/ClipMorph/"><img src="https://img.shields.io/badge/Website-69B8AE?style=for-the-badge" alt="Website"/></a>
-<a href="https://github.com/LoganthP"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
-<a href="https://www.linkedin.com/in/loganth-p-158667280/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge" alt="LinkedIn"/></a>
 
 Made by [Loganth P](https://github.com/LoganthP)
 
 <sub>If ClipMorph saved something you'd have lost, a ⭐ on the repo is much appreciated.</sub>
-
+<img src="assets/divider.svg" width="100%" alt=""/>
 </div>
