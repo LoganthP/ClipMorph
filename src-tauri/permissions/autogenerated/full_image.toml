@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-full-image"
+description = "Enables the full_image command without any pre-configured scope."
+commands.allow = ["full_image"]
+
+[[permission]]
+identifier = "deny-full-image"
+description = "Denies the full_image command without any pre-configured scope."
+commands.deny = ["full_image"]

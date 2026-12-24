@@ -1,0 +1,172 @@
+@import "tailwindcss" source(none);
+@source "../src";
+
+@font-face {
+  font-family: "Space Grotesk Variable";
+  src: url("./assets/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope Variable";
+  src: url("./assets/fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("./assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Tokens. Contrast of every text pair is checked in src/test/theme.test.ts. */
+:root {
+  color-scheme: light;
+  --bar: #1c2d26;
+  --bar-2: #2a4037;
+  --bar-ink: #f7f5ef;
+  --bar-ink-2: #afc6b2;
+  --sheet: #f7f5ef;
+  --card: #fffefa;
+  --well: #edeadf;
+  --line: #ddd8c9;
+  --ink: #24372f;
+  --ink-2: #50625a;
+  --ink-3: #5b6a62;
+  --coral: #a94a28;
+  --coral-fill: #e98f72;
+  --coral-soft: #fbe6dd;
+  --on-fill: #1c2d26;
+  --accent: #21736a;
+  --accent-fill: #69b8ae;
+  --accent-soft: #dcefeb;
+  --shadow: 0 1px 2px rgb(36 55 47 / 0.06), 0 6px 20px -8px rgb(36 55 47 / 0.14);
+  --shadow-up: 0 2px 6px rgb(36 55 47 / 0.08), 0 24px 56px -16px rgb(36 55 47 / 0.32);
+  --press: inset 0 1px 2px rgb(36 55 47 / 0.12), inset 0 -1px 0 rgb(255 255 255 / 0.7);
+  --glass: rgb(255 254 250 / 0.95);
+  --code-key: #a03d63;
+  --code-str: #2c6e3f;
+  --code-num: #8f4d0f;
+  --code-fn: #255c99;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bar: #0e1713;
+  --bar-2: #1f2f28;
+  --bar-ink: #f1eee4;
+  --bar-ink-2: #a3b9a8;
+  --sheet: #16211c;
+  --card: #1e2c26;
+  --well: #101915;
+  --line: #30443b;
+  --ink: #f1eee4;
+  --ink-2: #b9c6bd;
+  --ink-3: #9aaba1;
+  --coral: #f3a88e;
+  --coral-fill: #e98f72;
+  --coral-soft: #40291f;
+  --on-fill: #14211b;
+  --accent: #84cec3;
+  --accent-fill: #69b8ae;
+  --accent-soft: #1f3f39;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 22px -10px rgb(0 0 0 / 0.5);
+  --shadow-up: 0 2px 8px rgb(0 0 0 / 0.35), 0 28px 60px -16px rgb(0 0 0 / 0.7);
+  --press: inset 0 1px 3px rgb(0 0 0 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.04);
+  --glass: rgb(30 44 38 / 0.95);
+  --code-key: #f0a3bf;
+  --code-str: #a5d6a0;
+  --code-num: #efc07e;
+  --code-fn: #9cc7f2;
+}
+:root[data-accent="coral"] { --accent: #a94a28; --accent-fill: #e98f72; --accent-soft: #fbe6dd; }
+:root[data-accent="coral"][data-theme="dark"] { --accent: #f3a88e; --accent-soft: #40291f; }
+:root[data-accent="sage"] { --accent: #4a6b4f; --accent-fill: #afc6b2; --accent-soft: #e3ecdf; }
+:root[data-accent="sage"][data-theme="dark"] { --accent: #bdd3c0; --accent-soft: #2b3f31; }
+:root[data-accent="forest"] { --accent: #2f4a3f; --accent-fill: #8fb0a1; --accent-soft: #dfe8e1; }
+:root[data-accent="forest"][data-theme="dark"] { --accent: #a9c8ba; --accent-soft: #29433a; }
+
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-bar: var(--bar);
+  --color-bar-2: var(--bar-2);
+  --color-bar-ink: var(--bar-ink);
+  --color-bar-ink-2: var(--bar-ink-2);
+  --color-sheet: var(--sheet);
+  --color-card: var(--card);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-coral: var(--coral);
+  --color-coral-fill: var(--coral-fill);
+  --color-coral-soft: var(--coral-soft);
+  --color-on-fill: var(--on-fill);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-soft: var(--accent-soft);
+  --shadow-slip: var(--shadow);
+  --shadow-up: var(--shadow-up);
+  --shadow-press: var(--press);
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bar);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    cursor: default;
+    overflow: hidden;
+  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+  button:not(:disabled), [role="option"], [role="menuitem"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 2px; }
+  .on-bar :focus-visible { outline-color: var(--coral-fill); }
+  ::selection { background: var(--accent-fill); color: var(--on-fill); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid transparent; background-clip: padding-box; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--ink-3); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+
+@utility selectable { user-select: text; cursor: text; }
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility glass { background: var(--glass); backdrop-filter: blur(14px) saturate(1.2); }
+
+/* The theme cross-fades, except when motion is reduced. */
+:root[data-fading] * { transition: background-color 200ms, color 200ms, border-color 200ms !important; }
+:root[data-reduce-motion] *, :root[data-reduce-motion] *::before { transition-duration: 0ms !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation: none !important; } }
+
+/* The active tab is a paper tab growing out of the sheet below. */
+.tab-shape::before, .tab-shape::after {
+  content: ""; position: absolute; bottom: 0; width: 10px; height: 10px;
+  background: radial-gradient(circle at 0 0, transparent 9.5px, var(--sheet) 10px);
+}
+.tab-shape::before { left: -10px; }
+.tab-shape::after { right: -10px; transform: scaleX(-1); }
+
+.checker {
+  background-color: var(--card);
+  background-image: conic-gradient(var(--well) 25%, transparent 0 50%, var(--well) 0 75%, transparent 0);
+  background-size: 14px 14px;
+}
+
+@keyframes shimmer { from { opacity: 0.55; } to { opacity: 1; } }
+.skeleton { background: var(--well); border-radius: 6px; animation: shimmer 700ms ease-in-out infinite alternate; }
+
+.hljs-keyword, .hljs-built_in, .hljs-selector-tag, .hljs-literal, .hljs-name, .hljs-meta { color: var(--code-key); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-selector-class { color: var(--code-str); }
+.hljs-number, .hljs-symbol, .hljs-attr, .hljs-attribute, .hljs-variable { color: var(--code-num); }
+.hljs-title, .hljs-type, .hljs-section, .hljs-property { color: var(--code-fn); }
+.hljs-comment, .hljs-quote { color: var(--ink-3); font-style: italic; }
+.hljs-deletion { color: var(--coral); }

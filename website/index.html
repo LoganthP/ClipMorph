@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClipMorph</title>
+<meta name="claude:search" content="Landing page for ClipMorph, a private clipboard manager for Windows and Linux. The page works like the app: things copied on it land in a small live vault that can be searched, pinned, copied and locked. It also shows secret masking, colour matching, offline translation, screenshots and downloads.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A private clipboard manager for your desktop. It keeps the text, code, images, colours and links you copy in an encrypted vault on your computer.">
+<meta name="theme-color" content="#1c2d26">
+<meta property="og:title" content="ClipMorph">
+<meta property="og:description" content="Your clipboard, evolved. A private clipboard manager for your desktop.">
+<meta property="og:image" content="assets/clips.webp">
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="assets/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg hidden aria-hidden="true">
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 8.9a1 1 0 0 1-.6 0C7.5 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.500 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1zM12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.300-4.300"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 10.800a2 2 0 0 1-1.100 1.800l-1.800.900A2 2 0 0 0 5 15.200V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.800a2 2 0 0 0-1.100-1.700l-1.800-.900A2 2 0 0 1 15 10.800V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1 0-2-1-2-2V4c0-1 1-2 2-2h10c1 0 2 1 2 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<header class="bar" id="top">
+  <a class="brand" href="#top" aria-label="ClipMorph, back to top"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg><span>ClipMorph</span></a>
+  <nav aria-label="Sections">
+    <span class="tab" aria-hidden="true"></span>
+    <a href="#secrets">Secrets</a><a href="#colours">Colours</a><a href="#translate">Translate</a><a href="#privacy">Privacy</a><a href="#screens">Screens</a><a href="#questions">Questions</a>
+  </nav>
+  <a class="pill" href="#download"><svg aria-hidden="true"><use href="#i-down"/></svg>Download</a>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="title">
+  <div class="pitch">
+    <h1 id="title">Your clipboard, evolved.</h1>
+    <p>ClipMorph keeps what you copy in an encrypted vault on your own computer, and helps you find it again.</p>
+    <div class="actions">
+      <a class="button coral big" data-download="windows" href="downloads/ClipMorph_0.3.0_x64-setup.exe" download><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download for Windows</span></a>
+      <span class="fine" id="hero-note">Free and open source. 10 MB.</span>
+    </div>
+    <h2>Copy one of these</h2>
+    <div class="slips" id="slips"></div>
+    <p class="fine">Or select and copy any text on this page. It stays in this tab.</p>
+  </div>
+
+  <div class="vault" id="vault" aria-label="Live demo of a ClipMorph vault">
+    <div class="vault-top">
+      <label class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="find" type="search" placeholder="Try “festivl” or “stage crew”" aria-label="Search the demo vault" autocomplete="off" spellcheck="false"></label>
+      <button class="square" id="lock" type="button" aria-label="Lock the demo vault" title="Lock"><svg aria-hidden="true"><use href="#i-lock"/></svg></button>
+    </div>
+    <div class="chips" id="kinds" role="group" aria-label="Show"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul id="clips"></ul>
+    <div class="locked" id="locked" hidden>
+      <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg>
+      <h3>Your vault is locked</h3>
+      <p>Nothing is captured while it's locked.</p>
+      <button class="button teal" id="unlock" type="button">Unlock</button>
+    </div>
+  </div>
+</section>
+
+<div class="sheet">
+<section class="split" id="secrets" aria-labelledby="h-secrets">
+  <div class="words">
+    <h2 id="h-secrets">It stops when it sees a secret</h2>
+    <p>Things that look like passwords, access keys or card numbers aren't saved. ClipMorph shows you a masked version first, and you decide.</p>
+    <p>It is a safety net, not a guarantee. For sensitive work there is Private Mode, which saves nothing at all.</p>
+    <div class="chips" id="samples" role="group" aria-label="Try an example"></div>
+  </div>
+  <div class="slip-stage">
+    <label for="secret">Type or edit something secret</label>
+    <textarea id="secret" rows="3" spellcheck="false" autocomplete="off"></textarea>
+    <div class="masked" aria-live="polite"><strong id="verdict"></strong><pre id="masked"></pre></div>
+    <p class="fine">This box runs a small version of the app's detectors. Nothing you type leaves this page.</p>
+  </div>
+</section>
+
+<section class="tint" id="colours" aria-labelledby="h-colours">
+  <div class="inner">
+    <div class="row-head">
+      <div class="words"><h2 id="h-colours">Every colour you've copied, by eye</h2><p>Colours come from values, CSS and images. Pick one and the closest matches move next to it.</p></div>
+      <div class="picked"><span class="chip-big" id="picked"></span><span><strong id="picked-name"></strong><button class="link" id="copy-hex" type="button">Copy</button></span></div>
+    </div>
+    <div class="swatches" id="swatches" role="group" aria-label="Colours, nearest first"></div>
+  </div>
+</section>
+
+<section class="split flip" id="translate" aria-labelledby="h-translate">
+  <div class="words">
+    <h2 id="h-translate">Translate without sending it anywhere</h2>
+    <p>Firefox's translation engine runs inside the app. No account, no key, no server.</p>
+    <p>Each language is downloaded once, about 15 to 50 MB. After that it works offline.</p>
+  </div>
+  <div class="paper">
+    <div class="chips" id="langs" role="group" aria-label="Translate into"></div>
+    <p class="source" lang="en">The hall is booked for Friday evening. Please bring the lights and the sound system. Thank you for your help.</p>
+    <p class="target" id="target" aria-live="polite"></p>
+    <p class="fine">Made by the app's own translator, unedited. Check anything important.</p>
+  </div>
+</section>
+
+<section class="dark" id="privacy" aria-labelledby="h-privacy">
+  <div class="inner">
+    <div class="words"><h2 id="h-privacy">You see your clips. The disk sees noise.</h2><p>Text, images, tags and the search index sit in one encrypted file. Drag to compare.</p></div>
+    <div class="compare" id="compare">
+      <div class="layer plain" id="plain"></div>
+      <div class="layer cipher" id="cipher" aria-hidden="true"></div>
+      <span class="edge" aria-hidden="true"></span>
+      <input type="range" id="reveal" min="0" max="100" value="58" aria-label="How much of the vault is shown as you see it">
+      <span class="tag left" aria-hidden="true">In ClipMorph</span><span class="tag right" aria-hidden="true">On your disk</span>
+    </div>
+    <ul class="facts">
+      <li><strong>Off until you say so.</strong> It saves nothing automatically unless you turn that on.</li>
+      <li><strong>No account, no sync.</strong> There is no ClipMorph server to send anything to.</li>
+      <li><strong>Skips what you exclude.</strong> Leave out any app, and items that password managers mark private.</li>
+      <li><strong>Lockable.</strong> Open it with your computer's sign-in or a passphrase.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="screens" id="screens" aria-labelledby="h-screens">
+  <div class="inner row-head">
+    <div class="words"><h2 id="h-screens">A closer look</h2><p id="caption" aria-live="polite"></p></div>
+    <div class="arrows"><button class="square" id="prev" type="button" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><button class="square" id="next" type="button" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+  </div>
+  <div class="reel" id="reel" tabindex="0" role="group" aria-label="Screenshots"></div>
+</section>
+
+<section class="get" id="download" aria-labelledby="h-get">
+  <div class="inner">
+    <h2 id="h-get">Get ClipMorph</h2>
+    <div class="systems">
+      <article data-os="windows">
+        <h3>Windows 10 and 11</h3>
+        <p>64-bit. Installs for you only, without administrator rights.</p>
+        <a class="button coral" data-download="windows" href="downloads/ClipMorph_0.3.0_x64-setup.exe" download><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download installer</span></a>
+        <button class="link sum" type="button" data-sum="2ec5c59e5043bb62bd8958303d93e8fd0c104cb7f459e37b49048b93c37f2fd6">Copy SHA-256</button>
+      </article>
+      <article data-os="linux">
+        <h3>Linux</h3>
+        <p>Debian and Ubuntu, 64-bit. Automatic saving needs X11. On Wayland you save by hand.</p>
+        <a class="button" data-download="linux" href="downloads/ClipMorph_0.3.0_amd64.deb" download><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download .deb</span></a>
+        <button class="link sum" type="button" data-sum="7f7d9aa16668a7d1b8fad0e9b686840dd935b73fe4c2d5926ae6766c4ffb141e">Copy SHA-256</button>
+      </article>
+      <article data-os="mac">
+        <h3>macOS</h3>
+        <p>No download yet. The code is written for it, but it hasn't been run on a Mac.</p>
+        <a class="button" data-download="source" href="downloads/ClipMorph_0.3.0_source.tgz" download><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download source code</span></a>
+      </article>
+    </div>
+    <ol class="steps">
+      <li><strong>Run the installer.</strong> It isn't code-signed yet, so Windows may show a warning. Choose More info, then Run anyway.</li>
+      <li><strong>Press Get started.</strong> Pick how your vault opens, and whether ClipMorph should save copies by itself.</li>
+      <li><strong>Copy something.</strong> Press Ctrl K whenever you want it back.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="faq" id="questions" aria-labelledby="h-faq">
+  <div class="inner">
+    <h2 id="h-faq">Questions</h2>
+    <div>
+      <details><summary>Does it send anything over the internet?</summary><p>Not in normal use. The one exception by default is downloading a language when you ask for it, from Mozilla. Text is sent only if you choose your own translation server or DeepL, and you approve every request.</p></details>
+      <details><summary>What if I forget my passphrase?</summary><p>The vault can't be opened, by you or anyone else. If that worries you, let it open with your computer's sign-in instead, and keep an encrypted backup.</p></details>
+      <details><summary>Does it run in the background?</summary><p>Only if you allow it. Closing the window quits the app, unless you turn on both automatic saving and “Keep running in the tray”.</p></details>
+      <details><summary>Can it read text in images?</summary><p>Yes, on your computer. Windows uses its built-in text recognition. Linux uses Tesseract, if you install it.</p></details>
+      <details><summary>How do I remove it?</summary><p>Uninstall it from Windows Settings like any other app. Your encrypted vault stays unless you erase it in the app first, under Privacy.</p></details>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<footer>
+  <a class="brand" href="#top"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg><span>ClipMorph</span></a>
+  <p>Version 0.3.0. Free under the MIT License. This page has no cookies and no tracking.</p>
+  <a class="button teal" href="#download">Get ClipMorph</a>
+</footer>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<svg hidden aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 1024 1024">
+    <rect x="150" y="120" width="620" height="800" rx="90" fill="#AFC6B2" opacity=".75" transform="rotate(-7 460 520)"/><rect x="190" y="130" width="640" height="800" rx="90" fill="#F7F5EF"/>
+    <rect x="370" y="60" width="280" height="160" rx="60" fill="#E98F72"/><rect x="450" y="104" width="120" height="58" rx="29" fill="#24372F"/>
+    <g fill="none" stroke-linecap="round" stroke-width="46"><path d="M310 372H620" stroke="#AFC6B2"/><path d="M310 494H520" stroke="#69B8AE"/><path d="M310 616H440" stroke="#E98F72"/></g>
+    <path d="M560 690a130 130 0 1 1 214 92L872 884" fill="none" stroke="#69B8AE" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="688" cy="672" r="42" fill="#E98F72"/>
+  </symbol>
+</defs></svg>
+<script src="site.js"></script>
+</body>
+</html>

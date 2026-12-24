@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-change-protection"
+description = "Enables the change_protection command without any pre-configured scope."
+commands.allow = ["change_protection"]
+
+[[permission]]
+identifier = "deny-change-protection"
+description = "Denies the change_protection command without any pre-configured scope."
+commands.deny = ["change_protection"]

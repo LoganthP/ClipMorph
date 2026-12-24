@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-capture-text"
+description = "Enables the capture_text command without any pre-configured scope."
+commands.allow = ["capture_text"]
+
+[[permission]]
+identifier = "deny-capture-text"
+description = "Denies the capture_text command without any pre-configured scope."
+commands.deny = ["capture_text"]

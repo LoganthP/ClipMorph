@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-collections"
+description = "Enables the collections command without any pre-configured scope."
+commands.allow = ["collections"]
+
+[[permission]]
+identifier = "deny-collections"
+description = "Denies the collections command without any pre-configured scope."
+commands.deny = ["collections"]

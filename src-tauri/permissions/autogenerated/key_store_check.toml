@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-key-store-check"
+description = "Enables the key_store_check command without any pre-configured scope."
+commands.allow = ["key_store_check"]
+
+[[permission]]
+identifier = "deny-key-store-check"
+description = "Denies the key_store_check command without any pre-configured scope."
+commands.deny = ["key_store_check"]

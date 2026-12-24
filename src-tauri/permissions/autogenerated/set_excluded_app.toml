@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-excluded-app"
+description = "Enables the set_excluded_app command without any pre-configured scope."
+commands.allow = ["set_excluded_app"]
+
+[[permission]]
+identifier = "deny-set-excluded-app"
+description = "Denies the set_excluded_app command without any pre-configured scope."
+commands.deny = ["set_excluded_app"]

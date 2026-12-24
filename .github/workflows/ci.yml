@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  rust:
+    name: rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb tesseract-ocr
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build # Tauri embeds dist/ at compile time
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # CLIPMORPH_NATIVE_TESTS turns a missing clipboard from a skip into a failure, so these really
+      # exercise AddClipboardFormatListener, NSPasteboard and XFixes.
+      - name: Tests
+        if: runner.os != 'Linux'
+        env: { CLIPMORPH_NATIVE_TESTS: "1" }
+        run: cargo test --workspace
+      - name: Tests
+        if: runner.os == 'Linux'
+        env: { CLIPMORPH_NATIVE_TESTS: "1" }
+        run: xvfb-run -a cargo test --workspace
+
+  end-to-end:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev \
+            webkit2gtk-driver strace xvfb openbox xclip wmctrl gnome-keyring dbus-x11 tesseract-ocr python3-pil fonts-dejavu-core
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: cargo build -p clipmorph --features custom-protocol
+      - run: xvfb-run -a -s "-screen 0 1400x900x24" dbus-run-session -- bash scripts/e2e.sh target/debug/ClipMorph --shots e2e-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: end-to-end-screenshots, path: e2e-shots, if-no-files-found: ignore }
+
+  windows-installer:
+    needs: [frontend]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run tauri -- build --bundles nsis
+      - name: Install, launch, inspect and uninstall
+        shell: pwsh
+        timeout-minutes: 8
+        run: ./scripts/verify-windows-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: ClipMorph-windows-x64, path: "target/release/bundle/nsis/*-setup.exe" }

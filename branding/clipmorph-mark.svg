@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">ClipMorph application icon</title>
+  <desc id="desc">A warm ivory clipboard with a teal morphing search loop and coral clasp on a deep forest background.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172C26"/>
+      <stop offset="1" stop-color="#35564A"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFDF7"/>
+      <stop offset="1" stop-color="#EDE9DE"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8AD5C8"/>
+      <stop offset="1" stop-color="#429C91"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="24"/>
+      <feOffset dx="0" dy="24"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <circle cx="770" cy="240" r="210" fill="#6AA99A" opacity=".08"/>
+  <circle cx="240" cy="820" r="260" fill="#E98F72" opacity=".07"/>
+  <g filter="url(#shadow)">
+    <rect x="228" y="190" width="570" height="690" rx="82" fill="#AFC6B2" opacity=".9" transform="rotate(-7 513 535)"/>
+    <rect x="248" y="202" width="570" height="690" rx="82" fill="url(#paper)"/>
+  </g>
+  <rect x="408" y="144" width="250" height="142" rx="52" fill="#E98F72"/>
+  <rect x="474" y="178" width="118" height="54" rx="27" fill="#24372F" opacity=".92"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M350 395 H615" stroke="#AFC6B2" stroke-width="38"/>
+    <path d="M350 500 H555" stroke="#69B8AE" stroke-width="38"/>
+    <path d="M350 605 H480" stroke="#E98F72" stroke-width="38"/>
+    <path d="M585 666 C585 574 659 514 742 542 C825 570 838 673 774 729 C715 781 625 755 598 693" stroke="url(#teal)" stroke-width="48"/>
+    <path d="M764 720 L844 804" stroke="#69B8AE" stroke-width="52"/>
+  </g>
+  <circle cx="698" cy="636" r="35" fill="#E98F72"/>
+  <circle cx="350" cy="395" r="18" fill="#69B8AE"/>
+  <circle cx="350" cy="500" r="18" fill="#E98F72"/>
+</svg>

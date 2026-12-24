@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-remember-search"
+description = "Enables the remember_search command without any pre-configured scope."
+commands.allow = ["remember_search"]
+
+[[permission]]
+identifier = "deny-remember-search"
+description = "Denies the remember_search command without any pre-configured scope."
+commands.deny = ["remember_search"]

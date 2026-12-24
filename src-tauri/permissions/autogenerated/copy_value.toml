@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-copy-value"
+description = "Enables the copy_value command without any pre-configured scope."
+commands.allow = ["copy_value"]
+
+[[permission]]
+identifier = "deny-copy-value"
+description = "Denies the copy_value command without any pre-configured scope."
+commands.deny = ["copy_value"]

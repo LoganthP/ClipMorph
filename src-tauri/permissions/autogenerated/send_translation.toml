@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-send-translation"
+description = "Enables the send_translation command without any pre-configured scope."
+commands.allow = ["send_translation"]
+
+[[permission]]
+identifier = "deny-send-translation"
+description = "Denies the send_translation command without any pre-configured scope."
+commands.deny = ["send_translation"]

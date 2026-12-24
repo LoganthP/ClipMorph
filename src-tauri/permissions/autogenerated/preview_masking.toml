@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-masking"
+description = "Enables the preview_masking command without any pre-configured scope."
+commands.allow = ["preview_masking"]
+
+[[permission]]
+identifier = "deny-preview-masking"
+description = "Denies the preview_masking command without any pre-configured scope."
+commands.deny = ["preview_masking"]

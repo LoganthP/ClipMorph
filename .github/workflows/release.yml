@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-latest, args: "--bundles nsis" }
+          - { name: linux-x64, os: ubuntu-22.04, args: "--bundles deb,appimage" }
+          # Compiled and unit-tested in CI. Test the app on a real Mac before calling it supported.
+          - { name: macos-arm64, os: macos-latest, args: "--bundles dmg" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Check that the tag matches the version
+        id: version
+        shell: bash
+        run: |
+          tag=v$(node -p "require('./package.json').version")
+          node scripts/check-version.mjs
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then echo "Tag $GITHUB_REF_NAME doesn't match $tag"; exit 1; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - run: npm run tauri -- build ${{ matrix.args }}
+        env:
+          # Ad-hoc signature; macOS will still warn, because the app isn't notarised.
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && '-' || '' }}
+      - name: Install, launch, inspect and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: ./scripts/verify-windows-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            target/release/bundle/nsis/*-setup.exe
+            target/release/bundle/deb/*.deb
+            target/release/bundle/appimage/*.AppImage
+            target/release/bundle/dmg/*.dmg
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+
+  publish:
+    # Runs only if every platform built and the Windows installer passed its checks.
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "bundle-*", path: bundles }
+      - name: Checksums and draft release
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          mkdir release && find bundles -type f -exec cp {} release/ \;
+          (cd release && sha256sum * | tee SHA256SUMS.txt)
+          tag="${{ needs.build.outputs.tag }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --target "$GITHUB_SHA" --title "ClipMorph $tag" --notes "See CHANGELOG.md. These installers are not code-signed; see README."
+          gh release upload "$tag" release/* --clobber

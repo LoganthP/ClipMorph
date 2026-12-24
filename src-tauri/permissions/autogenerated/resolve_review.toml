@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-resolve-review"
+description = "Enables the resolve_review command without any pre-configured scope."
+commands.allow = ["resolve_review"]
+
+[[permission]]
+identifier = "deny-resolve-review"
+description = "Denies the resolve_review command without any pre-configured scope."
+commands.deny = ["resolve_review"]
