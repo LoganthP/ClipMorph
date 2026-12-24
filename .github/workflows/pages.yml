@@ -1,0 +1,55 @@
+name: ClipMorph Pages
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify downloads
+        working-directory: website
+        run: |
+          python3 - <<'PY'
+          import hashlib, re, pathlib
+          html = pathlib.Path('index.html').read_text()
+          pairs = re.findall(r'href="(downloads/[^"]+)"[^>]*>[^<]*</a>\s*<button [^>]*data-sum="(\w+)"', html)
+          assert len(pairs) == 2
+          for path, expected in pairs:
+              assert hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest() == expected, path
+          PY
+          gzip -t downloads/*.tgz
+          dpkg-deb --info downloads/*.deb
+          file downloads/*.exe | grep PE32
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - uses: actions/deploy-pages@v4
+        id: deploy
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: deploy
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: website/downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.3.0 >/dev/null 2>&1; then exit 0; fi
+          echo '2ec5c59e5043bb62bd8958303d93e8fd0c104cb7f459e37b49048b93c37f2fd6  ClipMorph_0.3.0_x64-setup.exe' | sha256sum -c -
+          sha256sum ClipMorph_0.3.0_x64-setup.exe > SHA256SUMS.txt
+          gh release create v0.3.0 ClipMorph_0.3.0_x64-setup.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "ClipMorph v0.3.0" --notes "Windows 10/11 x64. Download the unsigned setup executable below. Verify it against SHA256SUMS.txt. See the [website](https://loganthp.github.io/ClipMorph/) for usage and other downloads."
