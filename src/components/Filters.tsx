@@ -1,7 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import clsx from "clsx";
 import { Heart, Pin, Search, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { mod } from "../lib/format";
 import { api } from "../lib/ipc";
 import type { Kind, Query, Sort } from "../lib/types";
@@ -71,7 +71,7 @@ function MoreFilters({ query }: { query: Query }) {
   );
 }
 
-export function Filters({ query }: { query: Query }) {
+export function Filters({ query, action }: { query: Query; action?: ReactNode }) {
   const { setQuery, set } = useApp.getState();
   const collections = useCollections();
   const [text, setText] = useState(query.text);
@@ -99,6 +99,7 @@ export function Filters({ query }: { query: Query }) {
             : <button type="button" tabIndex={-1} onClick={() => set({ paletteOpen: true })} className="absolute top-1/2 right-3 -translate-y-1/2 font-mono text-[11px] text-ink-3">{mod} K</button>}
         </div>
         <Select label="Sort by" className="h-10 w-36" value={!text && query.sort === "newest" ? "auto" : query.sort} onChange={(sort) => setQuery({ sort })} options={text ? SORTS : SORTS.map((s) => (s.value === "auto" ? { ...s, label: "Recent" } : s)).filter((s) => s.value !== "newest")} />
+        {action}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         {KINDS.map((k) => {

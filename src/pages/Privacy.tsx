@@ -1,6 +1,7 @@
 import { Copy, Download, KeyRound, Lock, Plus, RotateCw, Trash2, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button, IconButton, Input, Line, Modal, PageHeader, Panel, Passphrase, Select, Toggle } from "../components/ui";
+import { clearTranslations } from "../components/TranslationHistory";
 import { confirmation, copyValue } from "../lib/actions";
 import { bytes, plural } from "../lib/format";
 import { api } from "../lib/ipc";
@@ -204,6 +205,7 @@ export default function Privacy() {
         <Panel title="How long clips are kept"><RetentionLines /></Panel>
         <Panel title="Clean up" note="Deleted data is overwritten inside the vault file. SSDs and system snapshots may still hold older encrypted copies, so this isn't forensic erasure.">
           <Line title="Clear history"><Button tone="danger" onClick={() => clear(true)}>Keep pinned and favourites</Button><Button tone="danger" onClick={() => clear(false)}>Clear everything</Button></Line>
+          <Line title="Translation history" hint="Saved translations stay until you delete them. Clearing clips doesn't remove them."><Button tone="danger" onClick={() => clearTranslations(() => {})}>Delete all…</Button></Line>
           <Line title="Recent searches"><Button onClick={() => void attempt(() => api.clearRecentSearches(), "Recent searches cleared")}>Clear</Button></Line>
           <Line title="Erase the vault" hint="Deletes the vault, its key and all settings, and starts over."><Button tone="danger" onClick={() => confirmation.ask({ title: "Erase the vault?", body: "Every clip, collection and setting is deleted and the key is destroyed. This can't be undone.", action: "Erase vault", run: () => attempt(() => api.eraseVault()).then(load) })}>Erase…</Button></Line>
         </Panel>

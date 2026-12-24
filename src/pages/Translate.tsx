@@ -1,5 +1,6 @@
 import { ArrowLeftRight, ClipboardCopy, FilePlus2, Languages, Send } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { keepTranslation, TranslationHistory } from "../components/TranslationHistory";
 import { Button, Empty, Modal, PageHeader, Select } from "../components/ui";
 import { copyValue } from "../lib/actions";
 import { bytes, count } from "../lib/format";
@@ -23,6 +24,7 @@ function ServerTranslate() {
   const [result, setResult] = useState<{ text: string; from: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
   const setText = (translateText: string) => set({ translateText });
 
   const review = async () => {
@@ -34,7 +36,7 @@ function ServerTranslate() {
     const { ticket, text: from } = request;
     setRequest(null);
     setBusy(true);
-    try { setResult({ text: await api.sendTranslation(ticket), from }); } catch (e) { setError(message(e)); } finally { setBusy(false); }
+    try { const done = await api.sendTranslation(ticket); setResult({ text: done, from }); await keepTranslation({ source: from, result: done, from: source, to: target }); setVersion((n) => n + 1); } catch (e) { setError(message(e)); } finally { setBusy(false); }
   };
   const swap = () => {
     if (source === "auto") return;
@@ -55,7 +57,7 @@ function ServerTranslate() {
         <Button aria-label="Swap languages" onClick={swap} disabled={source === "auto"} ><ArrowLeftRight size={15} className="shrink-0" /></Button>
         <Select label="To" className="w-40" value={target} onChange={setTarget} options={TARGETS} />
       </PageHeader>
-      <div className="grid min-h-72 flex-1 gap-4 md:grid-cols-2">
+      <div className="grid shrink-0 gap-4 md:h-[46vh] md:min-h-72 md:grid-cols-2">
         <div className="flex flex-col rounded-2xl border border-line bg-card shadow-slip">
           <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to translate" placeholder="Text to translate" spellCheck={false} className="min-h-44 flex-1 resize-none rounded-t-2xl bg-transparent p-4 text-[15px] selectable placeholder:text-ink-3 -outline-offset-2" />
           <div className="flex items-center justify-between border-t border-line px-4 py-2.5">
@@ -75,6 +77,7 @@ function ServerTranslate() {
         </div>
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl bg-coral-soft px-4 py-3">{error}</p>}
+      <TranslationHistory version={version} onReuse={(h) => { setText(h.source); setSource(SOURCES.some((o) => o.value === h.from) ? h.from : "auto"); if (TARGETS.some((o) => o.value === h.to)) setTarget(h.to); setResult({ text: h.result, from: h.source }); setError(null); }} />
       <Modal open={!!request} onClose={() => setRequest(null)} title={request?.onThisComputer ? "Send this to the translator on your computer?" : `Send this text to ${request?.host}?`}
         footer={<><Button onClick={() => setRequest(null)}>Cancel</Button><Button tone="primary" onClick={() => void send()}><Send size={14} />Send and translate</Button></>}>
         {request && (
@@ -103,6 +106,7 @@ function BuiltInTranslate() {
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<"idle" | "downloading" | "translating">("idle");
   const [share, setShare] = useState(0);
+  const [version, setVersion] = useState(0);
   const setText = (translateText: string) => set({ translateText });
   const refresh = useCallback(() => api.languagePacks().then((p) => { setPacks(p); return p; }), []);
   useEffect(() => { refresh().catch((e) => setError(message(e))); }, [refresh]);
@@ -137,7 +141,10 @@ function BuiltInTranslate() {
       }
       setStage("translating");
       setShare(0);
-      setResult({ text: await translateHere(text, route, setShare), from: text, to: target });
+      const done = await translateHere(text, route, setShare);
+      setResult({ text: done, from: text, to: target });
+      await keepTranslation({ source: text, result: done, from: from!, to: target });
+      setVersion((n) => n + 1);
     } catch (e) {
       if (!(e instanceof Stopped) && !(e instanceof AppError && e.code === "cancelled")) setError(message(e));
     } finally {
@@ -169,10 +176,10 @@ function BuiltInTranslate() {
     <div className="flex h-full flex-col overflow-y-auto px-7 py-7">
       <PageHeader title="Translate" note="Translated on this computer. Your text never leaves it.">
         <Select label="From" className="w-52" value={source} onChange={(v) => { setSource(v); setError(null); }} options={[{ value: "auto", label: guess && text.trim() ? `Detected: ${languageName(guess)}` : "Detect language" }, ...sources]} />
-        <Button aria-label="Swap languages" onClick={swap} disabled={!from || busy || same} className="w-9 px-0"><ArrowLeftRight size={15} /></Button>
+        <Button aria-label="Swap languages" onClick={swap} disabled={!from || busy || same}><ArrowLeftRight size={15} className="shrink-0" /></Button>
         <Select label="To" className="w-48" value={target} onChange={(v) => { setTarget(v); setError(null); }} options={targets} />
       </PageHeader>
-      <div className="grid min-h-72 flex-1 gap-4 md:grid-cols-2">
+      <div className="grid shrink-0 gap-4 md:h-[46vh] md:min-h-72 md:grid-cols-2">
         <div className="flex flex-col rounded-2xl border border-line bg-card shadow-slip">
           <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to translate" placeholder="Type or paste text, or choose Translate on any clip" spellCheck={false} className="min-h-44 flex-1 resize-none rounded-t-2xl bg-transparent p-4 text-[15px] selectable placeholder:text-ink-3 -outline-offset-2" />
           <div className="flex min-h-14 items-center justify-between gap-3 border-t border-line px-4 py-2.5">
@@ -197,6 +204,7 @@ function BuiltInTranslate() {
         </div>
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl bg-coral-soft px-4 py-3">{error}</p>}
+      <TranslationHistory version={version} onReuse={(h) => { setText(h.source); setSource(sources.some((o) => o.value === h.from) ? h.from : "auto"); if (targets.some((o) => o.value === h.to)) setTarget(h.to); setResult({ text: h.result, from: h.source, to: h.to }); setError(null); }} />
     </div>
   );
 }

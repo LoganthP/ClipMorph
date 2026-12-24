@@ -2,9 +2,10 @@ import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { confirmation, type Question } from "../lib/actions";
 import { api } from "../lib/ipc";
-import type { SensitiveReview } from "../lib/types";
+import { plural } from "../lib/format";
+import type { ClipSummary, Query, SensitiveReview } from "../lib/types";
 import { message, useApp } from "../store";
-import { Button, Confirm, Modal } from "./ui";
+import { Button, Confirm, Modal, Toggle } from "./ui";
 
 export function ConfirmHost() {
   const [q, setQ] = useState<Question | null>(null);
@@ -42,6 +43,70 @@ export function QuickCapture() {
       {error && <p role="alert" className="mt-2 text-coral">{error}</p>}
     </Modal>
   );
+}
+
+/** Every clip a search finds. The list is fixed before anything is deleted, so what was counted is what goes. */
+async function allMatching(query: Query): Promise<ClipSummary[]> {
+  const found = new Map<number, ClipSummary>();
+  for (;;) {
+    const page = await api.search(query, found.size, 500);
+    const before = found.size;
+    page.items.forEach((c) => found.set(c.id, c));
+    if (found.size === before || found.size >= page.total) return [...found.values()];
+  }
+}
+
+function DeleteClipsForm({ about, onClose }: { about: "all" | Query; onClose: () => void }) {
+  const [keep, setKeep] = useState(true);
+  const [found, setFound] = useState<ClipSummary[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (about === "all") return;
+    let live = true;
+    allMatching(about).then((c) => live && setFound(c)).catch((e) => live && setError(message(e)));
+    return () => { live = false; };
+  }, [about]);
+  const ids = (found ?? []).filter((c) => !keep || !(c.pinned || c.favourite)).map((c) => c.id);
+  const run = async () => {
+    setBusy(true);
+    const s = useApp.getState();
+    try {
+      s.set({ activeId: null });
+      let n = 0;
+      if (about === "all") n = await api.clearHistory(keep);
+      else for (let i = 0; i < ids.length; i += 500) n += await api.deleteClips(ids.slice(i, i + 500));
+      s.toast(`${plural(n, "clip")} deleted`);
+      onClose();
+    } catch (e) {
+      setError(message(e));
+    }
+    setBusy(false);
+    s.select(new Set());
+    s.changed();
+  };
+  return (
+    <>
+      <p className="text-ink-2">{about === "all" ? "Clips, images, recognised text and recent searches are deleted from your vault." : "Only the clips your search and filters show are deleted."} This can't be undone. Backups you made aren't changed.</p>
+      <label className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-line bg-card px-4 py-3">
+        <span className="font-semibold">Keep pinned and favourites</span><Toggle label="Keep pinned and favourites" checked={keep} onChange={setKeep} />
+      </label>
+      {error && <p role="alert" className="mt-3 text-coral">{error}</p>}
+      <div className="mt-5 flex justify-end gap-2">
+        <Button onClick={onClose}>Cancel</Button>
+        <Button tone="coral" disabled={busy || (about !== "all" && !ids.length)} onClick={() => void run()}>
+          {busy ? "Deleting…" : about === "all" ? (keep ? "Delete all others" : "Delete every clip") : !found ? "Counting…" : ids.length ? `Delete ${plural(ids.length, "clip")}` : "Nothing to delete"}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+export function DeleteClips() {
+  const about = useApp((s) => s.deleting);
+  const set = useApp((s) => s.set);
+  const close = () => set({ deleting: null });
+  return <Modal open={!!about} onClose={close} title={about === "all" ? "Delete all clips?" : "Delete these clips?"}>{about && <DeleteClipsForm about={about} onClose={close} />}</Modal>;
 }
 
 /** Turning monitoring on always passes through here, so consent is explicit every time. */

@@ -643,6 +643,10 @@ impl Engine {
     }
 
     /// Lets people try the detector on text of their own in Privacy Center. Nothing is stored.
+    pub(crate) fn looks_secret(&self, text: &str) -> bool {
+        !self.detector().scan(text).is_empty()
+    }
+
     pub fn test_detection(&self, text: &str) -> Result<(String, Vec<String>)> {
         if text.len() > 100_000 {
             return Err(Error::Invalid("Try a shorter example.".into()));

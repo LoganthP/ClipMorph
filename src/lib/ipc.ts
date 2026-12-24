@@ -94,6 +94,11 @@ export const api = {
     call<T.TranslationRequest>("prepare_translation", { text, source, target }),
   sendTranslation: (ticket: string) => call<string>("send_translation", { ticket }),
 
+  saveTranslation: (translation: T.NewTranslation) => call<"saved" | "off" | "looksSecret">("save_translation", { translation }),
+  translations: (search: string, offset: number, limit: number) => call<{ items: T.Translation[]; total: number }>("translations", { search, offset, limit }),
+  deleteTranslations: (ids: number[]) => call<number>("delete_translations", { ids }),
+  clearTranslations: () => call<number>("clear_translations"),
+
   languagePacks: () => call<T.LanguagePack[]>("language_packs"),
   downloadPack: (from: string, to: string) => call<void>("download_pack", { from, to }),
   cancelPackDownload: () => call<void>("cancel_pack_download"),

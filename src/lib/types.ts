@@ -44,6 +44,7 @@ export interface Settings {
   translationProvider: "none" | "builtin" | "libretranslate" | "deepl";
   translationUrl: string;
   translationTarget: string;
+  keepTranslations: boolean;
   notifyCaptured: boolean;
   notifySensitive: boolean;
   notifySystem: boolean;
@@ -160,6 +161,9 @@ export type EngineEvent =
   | { type: "statusChanged" }
   | { type: "packProgress"; from: string; to: string; done: number; total: number }
   | { type: "ocrFinished"; id: number; state: string };
+
+export interface NewTranslation { source: string; result: string; from: string; to: string }
+export interface Translation extends NewTranslation { id: number; createdAt: number }
 
 export interface LanguagePack { from: string; to: string; downloadBytes: number; installedBytes: number; installed: boolean; files: string[] }
 

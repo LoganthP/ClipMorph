@@ -7,6 +7,7 @@ pub mod crypto;
 pub mod db;
 mod engine;
 mod error;
+pub mod history;
 pub mod imaging;
 mod library;
 mod monitor;

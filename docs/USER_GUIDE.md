@@ -22,6 +22,10 @@
 
 `↑` `↓` move, `Enter` copies, `Space` selects, `P` pins, `F` marks a favourite, `Delete` deletes. `Shift`-click selects a range. Right-click for more. Double-click copies.
 
+## Deleting
+
+**Delete all** is at the top of Overview, Clips and Collections. On Clips it becomes **Delete these** when you search or filter, and removes only what is shown. Pinned clips and favourites are kept unless you turn that off. Deleting a collection keeps its clips.
+
 ## When something is held back
 
 If you copy something that looks like a password or key, a coral **to review** button appears. Save a masked copy, keep the original, or discard it. It is forgotten after 10 minutes.
@@ -41,6 +45,8 @@ Closing the window quits ClipMorph. To keep capturing, turn on **Settings › Ke
 Open **Translate**, type or paste text, and pick a language. No account, API key or server is needed.
 
 The first time you use a language, ClipMorph asks to download it from Mozilla (about 15 to 50 MB each way). After that it works offline. Translating between two languages other than English uses both, by way of English. Remove languages in **Settings › Translation**.
+
+Each finished translation is added to **History**, below the two boxes. You can search, copy, reopen or delete them there. It keeps the latest 1,000. To stop saving them, turn off **Settings › Translation › Save translation history**.
 
 Translations are made by a small model on your computer. Expect the gist to be right, and check anything important.
 

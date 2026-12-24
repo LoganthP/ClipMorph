@@ -38,6 +38,8 @@ interface State {
   paletteOpen: boolean;
   quickCaptureOpen: boolean;
   consentOpen: boolean;
+  /** Which clips the "Delete all" dialog is about: everything, or what a search shows. */
+  deleting: "all" | Query | null;
   translateText: string;
   packProgress: { done: number; total: number; key: string } | null;
 
@@ -79,6 +81,7 @@ export const useApp = create<State>((set, get) => ({
   paletteOpen: false,
   quickCaptureOpen: false,
   consentOpen: false,
+  deleting: null,
   translateText: "",
   packProgress: null,
 
@@ -102,7 +105,7 @@ export const useApp = create<State>((set, get) => ({
       // Nothing from an unlocked vault may stay on screen or in memory once it is locked.
       if (status.vault !== "unlocked") {
         stopTranslator();
-        set({ activeId: null, selected: new Set(), reviews: [], query: EMPTY_QUERY, translateText: "", paletteOpen: false, quickCaptureOpen: false, reviewing: false, page: "overview" });
+        set({ activeId: null, deleting: null, selected: new Set(), reviews: [], query: EMPTY_QUERY, translateText: "", paletteOpen: false, quickCaptureOpen: false, reviewing: false, page: "overview" });
       }
       await get().load();
     }

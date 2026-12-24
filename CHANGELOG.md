@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- **Translation history.** Finished translations are saved in the encrypted vault. Search, copy or reopen them, and delete one, several or all. Private Mode and anything that looks secret are left out, and it can be turned off in Settings. Backups include it.
+- **Delete all** at the top of Overview, Clips and Collections. On Clips it follows your search and filters. Pinned clips and favourites are kept unless you say otherwise.
+- Collections can be selected and deleted together, and have their own edit and delete buttons.
+- Fixed: the squashed icon on the Translate page's swap button.
+- Vaults opened by this version can't be opened by an older one.
+
 ## 0.3.0 (unreleased)
 
 - A welcome screen with **Get started**, shown once, the first time ClipMorph opens on a computer.

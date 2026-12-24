@@ -43,6 +43,7 @@ pub struct Settings {
     pub translation_provider: String,
     pub translation_url: String,
     pub translation_target: String,
+    pub keep_translations: bool,
     // Notifications
     pub notify_captured: bool,
     pub notify_sensitive: bool,
@@ -81,6 +82,7 @@ impl Default for Settings {
             translation_provider: "builtin".into(),
             translation_url: "http://localhost:5000".into(),
             translation_target: "en".into(),
+            keep_translations: true,
             notify_captured: false,
             notify_sensitive: true,
             notify_system: false,

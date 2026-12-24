@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardPlus, EyeOff, History, PencilLine, Pin, Play, Search } from "lucide-react";
+import { ArrowRight, ClipboardPlus, EyeOff, History, PencilLine, Pin, Play, Search, Trash2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ClipRow } from "../components/ClipRow";
 import { MONITOR_LABEL } from "../components/TopBar";
@@ -111,7 +111,7 @@ export function Overview() {
       <div className="mx-auto grid max-w-[1180px] gap-7 px-7 py-7 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-7">
           <h1 className="sr-only">Overview</h1>
-          {data.total > 0 && <Counts data={data} />}
+          {data.total > 0 && <div className="flex items-start justify-between gap-6"><Counts data={data} /><Button tone="danger" onClick={() => set({ deleting: "all" })}><Trash2 size={14} />Delete all…</Button></div>}
           <button type="button" onClick={() => set({ paletteOpen: true })} className="flex h-12 w-full items-center gap-3 rounded-xl border border-line bg-card px-4 text-left text-ink-3 shadow-press hover:border-ink-3">
             <Search size={18} /><span className="flex-1">Find anything you've copied</span><Kbd>{mod} K</Kbd>
           </button>

@@ -2,7 +2,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { CommandPalette } from "./components/CommandPalette";
-import { ConfirmHost, MonitoringConsent, QuickCapture, ReviewDialog } from "./components/Dialogs";
+import { ConfirmHost, DeleteClips, MonitoringConsent, QuickCapture, ReviewDialog } from "./components/Dialogs";
 import { Toasts } from "./components/Toasts";
 import { TopBar } from "./components/TopBar";
 import { Button } from "./components/ui";
@@ -65,6 +65,7 @@ function Workspace() {
       </main>
       <CommandPalette />
       <QuickCapture />
+      <DeleteClips />
       <MonitoringConsent />
       <ReviewDialog />
       <ConfirmHost />

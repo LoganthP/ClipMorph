@@ -182,6 +182,89 @@ describe("held-back secrets", () => {
   });
 });
 
+describe("deleting in bulk", () => {
+  it("deletes everything from Overview, keeping pinned clips unless told otherwise", async () => {
+    engine([clip(1), clip(2)]);
+    handlers.clear_history = () => 2;
+    const user = await start();
+    await user.click(await screen.findByRole("button", { name: "Delete all…" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(called("clear_history")).toEqual([]);
+    await user.click(within(dialog).getByRole("switch", { name: "Keep pinned and favourites" }));
+    await user.click(within(dialog).getByRole("button", { name: "Delete every clip" }));
+    await waitFor(() => expect(called("clear_history")).toEqual([{ keepPinned: false }]));
+  });
+
+  it("deletes only what a search shows, and spares pinned clips", async () => {
+    engine([clip(1, { preview: "harbour one" }), clip(2, { preview: "harbour two", pinned: true }), clip(3, { preview: "something else" })]);
+    const user = await start("Clips");
+    await user.type(screen.getByRole("textbox", { name: "Search clips" }), "harbour");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Delete these…" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Delete these…" }));
+    await user.click(await screen.findByRole("button", { name: "Delete 1 clip" }));
+    await waitFor(() => expect(called("delete_clips")).toEqual([{ ids: [1] }]));
+    expect(called("clear_history")).toEqual([]);
+  });
+
+  it("deletes chosen collections, or all of them", async () => {
+    engine();
+    let list = ["Work", "Home", "Trips"].map((name, i) => ({ id: i + 1, name, color: "#69B8AE", smart: false, matchAll: true, rules: [], count: 0 }));
+    handlers.collections = () => list;
+    handlers.delete_collection = (a) => { list = list.filter((c) => c.id !== a.id); return null; };
+    const user = await start("Collections");
+    await user.click(await screen.findByRole("checkbox", { name: "Select Work" }));
+    await user.click(screen.getByRole("checkbox", { name: "Select Trips" }));
+    await user.click(screen.getByRole("button", { name: "Delete selected" }));
+    await user.click(await screen.findByRole("button", { name: "Delete 2 collections" }));
+    await waitFor(() => expect(called("delete_collection")).toEqual([{ id: 1 }, { id: 3 }]));
+    await user.click(await screen.findByRole("button", { name: "Edit or rename Home" }));
+    expect(await screen.findByRole("textbox", { name: "Name" })).toHaveValue("Home");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(await screen.findByRole("button", { name: "Delete all…" }));
+    await user.click(await screen.findByRole("button", { name: "Delete all collections" }));
+    expect(await screen.findByText("No collections yet")).toBeInTheDocument();
+  });
+});
+
+describe("translation history", () => {
+  const saved = (id: number, source: string, result: string) => ({ id, source, result, from: "en", to: "hi", createdAt: Date.now() - id * 1000 });
+  it("copies, reopens, and deletes one, several or all", async () => {
+    engine();
+    let list = [saved(1, "good morning", "सुप्रभात"), saved(2, "thank you", "धन्यवाद"), saved(3, "water", "पानी"), saved(4, "tree", "पेड़")];
+    handlers.translations = () => ({ items: list, total: list.length });
+    handlers.delete_translations = (a) => { list = list.filter((t) => !(a.ids as number[]).includes(t.id)); return 1; };
+    handlers.clear_translations = () => { const n = list.length; list = []; return n; };
+    handlers.copy_value = () => null;
+    const user = await start("Translate");
+    await screen.findByText("धन्यवाद");
+    await user.click(screen.getAllByRole("button", { name: "Copy translation" })[1]!);
+    expect(called("copy_value")).toEqual([{ text: "धन्यवाद" }]);
+    await user.click(screen.getAllByRole("button", { name: "Open again" })[0]!);
+    expect(screen.getByRole("textbox", { name: "Text to translate" })).toHaveValue("good morning");
+    await user.click(screen.getAllByRole("button", { name: "Delete translation" })[0]!);
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete translation" }));
+    await waitFor(() => expect(called("delete_translations")).toEqual([{ ids: [1] }]));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Open again" })).toHaveLength(3));
+    await user.click(screen.getByRole("checkbox", { name: "Select “thank you”" }));
+    await user.click(screen.getByRole("checkbox", { name: "Select “water”" }));
+    await user.click(screen.getByRole("button", { name: "Delete selected" }));
+    await user.click(await screen.findByRole("button", { name: "Delete 2" }));
+    await waitFor(() => expect(called("delete_translations")).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Open again" })).toHaveLength(1));
+    await user.click(screen.getByRole("button", { name: "Delete all…" }));
+    await user.click(await screen.findByRole("button", { name: "Delete all translations" }));
+    expect(await screen.findByText(/Your translations are saved here/)).toBeInTheDocument();
+  });
+
+  it("has no accessibility violations", async () => {
+    engine();
+    handlers.translations = () => ({ items: [saved(1, "good morning", "सुप्रभात")], total: 1 });
+    await start("Translate");
+    await screen.findByText("सुप्रभात");
+    expect((await axe(document.body, { rules: { region: { enabled: false } } })).violations).toEqual([]);
+  });
+});
+
 describe("sorting", () => {
   it("never shows an empty sort box after a search sorted by newest is cleared", async () => {
     engine([clip(1)]);

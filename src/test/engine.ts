@@ -6,7 +6,7 @@ export const settings = (patch: Partial<Settings> = {}): Settings => ({
   revision: 1, onboarded: true, theme: "light", accent: "teal", density: "comfortable", reduceMotion: true, monitoring: false, privateMode: false,
   captureRichText: true, captureImages: true, trackSource: false, maxTextKb: 1024, maxImageMegapixels: 40, continueInTray: false, launchAtLogin: false,
   globalShortcut: "", protectSensitive: true, sensitiveOverrides: [], autoLockMinutes: 0, diagnostics: false, retentionDays: 90, retentionClips: 0, retentionMb: 1024,
-  ocrAutomatic: true, ocrLanguage: "eng", localOnly: true, translationProvider: "builtin", translationUrl: "http://localhost:5000", translationTarget: "en",
+  ocrAutomatic: true, ocrLanguage: "eng", localOnly: true, translationProvider: "builtin", translationUrl: "http://localhost:5000", translationTarget: "en", keepTranslations: true,
   notifyCaptured: false, notifySensitive: true, notifySystem: false, ...patch,
 });
 export const status = (patch: Partial<Status> = {}): Status => ({ vault: "unlocked", protection: "keychain", monitor: "off", privateMode: false, pendingReviews: 0, ocrPending: 0, keyStore: "Test Store", ...patch });
@@ -51,6 +51,7 @@ export function engine(clips: ClipSummary[] = [], b: Bootstrap = boot()) {
     update_settings: (a: { settings: Settings }) => (state.settings = a.settings),
     reviews: () => [], overview: () => overview(clips), collections: () => [], tags: () => [], source_apps: () => [], excluded_apps: () => [], custom_rules: () => [],
     suggest: () => [], remember_search: () => null, performance_stats: () => ({ startupMs: 1, memoryBytes: 1, storageBytes: 1 }), has_translation_key: () => false,
+    save_translation: () => "saved", translations: () => ({ items: [], total: 0 }), delete_translations: (a: { ids: number[] }) => a.ids.length, clear_translations: () => 0,
     language_packs: () => [pack("en", "hi"), pack("hi", "en"), pack("es", "en"), pack("en", "ta")], read_pack: () => new ArrayBuffer(8), cancel_pack_download: () => null, remove_pack: () => null,
     test_detection: () => ({ masked: "", labels: [] }), colors: () => [], clips_with_color: () => [], thumbnail: () => new ArrayBuffer(8), full_image: () => new ArrayBuffer(8),
     search: (a: { query: { text: string; offset: number; limit: number } }) => {

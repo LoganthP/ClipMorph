@@ -2,7 +2,7 @@
 
 ```
 React UI (src/)             presentation and short-lived UI state only
-   │  typed IPC, 67 commands, each granted in capabilities/default.json
+   │  typed IPC, 71 commands, each granted in capabilities/default.json
 src-tauri                   window, tray, autostart, file dialogs; thin calls into the engine
    │  every command runs on a blocking thread, never on the UI thread
 clipmorph-core::Engine      policy, vault, search, images, OCR, backups, translation
@@ -54,6 +54,7 @@ Images and thumbnails are stored inside the database, not beside it. That makes 
 | `tags`, `clip_tags`, `collections`, `collection_rules` | organisation |
 | `clips_fts` | FTS5 word index with prefixes, for ranked search |
 | `clips_tri` | FTS5 trigram index, for substrings and typos |
+| `translations` | finished translations, newest 1,000 |
 | `counters` | per-kind totals kept by triggers, so the overview never scans |
 | `settings`, `excluded_apps`, `sensitive_rules`, `recent_searches`, `schema_migrations` | |
 

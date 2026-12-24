@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "clipmorph"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "clipmorph-core",
  "clipmorph-platform",
@@ -690,7 +690,7 @@ dependencies = [
 
 [[package]]
 name = "clipmorph-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ammonia",
  "argon2",
@@ -722,7 +722,7 @@ dependencies = [
 
 [[package]]
 name = "clipmorph-platform"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "arboard",
  "objc2",

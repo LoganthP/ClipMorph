@@ -12,7 +12,7 @@ import { copyClip, removeClips, setFlag } from "../lib/actions";
 import { count, dayLabel, plural } from "../lib/format";
 import { timing } from "../lib/motion";
 import { useClips } from "../lib/useClips";
-import { useApp } from "../store";
+import { EMPTY_QUERY, useApp } from "../store";
 
 const MODE_NOTE = {
   all: null, words: null,
@@ -43,6 +43,7 @@ export function Clips() {
   const scroller = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState(-1);
   const wide = useWide(1040);
+  const narrowed = JSON.stringify({ ...query, sort: "auto" }) !== JSON.stringify(EMPTY_QUERY);
   const byDay = !query.text && (query.sort === "auto" || query.sort === "newest");
 
   // TanStack Virtual manages its own memoisation.
@@ -115,7 +116,7 @@ export function Clips() {
       <div className="relative flex min-w-0 flex-1 flex-col">
         <div className="px-6 pt-5 pb-3">
           <h1 className="sr-only">Clips</h1>
-          <Filters query={query} />
+          <Filters query={query} action={<Button tone="danger" className="h-10" disabled={clips.loading || clips.total === 0} onClick={() => set({ deleting: narrowed ? query : "all" })}><Trash2 size={14} />{narrowed ? "Delete these…" : "Delete all…"}</Button>} />
           <div className="mt-3 flex min-h-6 items-center justify-between text-[13px] text-ink-2">
             <span aria-live="polite">{clips.loading ? "Loading…" : <><span className="tnum">{count(clips.total)}{clips.capped && "+"}</span> {clips.total === 1 ? "clip" : "clips"}{note && <span className="ml-2 text-ink-3">{note}</span>}</>}</span>
             {activeId !== null && !inspectorOpen && wide && <Button small tone="ghost" onClick={() => set({ inspectorOpen: true })}><PanelRight size={14} />Show details</Button>}
@@ -126,7 +127,7 @@ export function Clips() {
           className={clsx("group/list min-h-0 flex-1 overflow-y-auto px-6 pb-24 -outline-offset-2", clips.stale && "opacity-70")}>
           {clips.error ? <Empty icon={<SearchX size={24} />} title="Clips couldn't be loaded"><p role="alert">{clips.error}</p></Empty>
             : !clips.loading && clips.total === 0 ? (
-              JSON.stringify({ ...query, sort: "auto" }) === JSON.stringify({ ...query, text: "", kinds: [], tags: [], apps: [], collectionId: null, from: null, to: null, pinned: false, favourite: false, sort: "auto" }) ? (
+              !narrowed ? (
                 <Empty icon={<ClipboardPlus size={24} />} title="No clips yet"><p>Copy something, then press Capture.</p><Button tone="primary" className="mt-4" onClick={() => void capture()}>Capture clipboard</Button></Empty>
               ) : <Empty icon={<SearchX size={24} />} title="Nothing matches"><p>Try fewer words, or clear the filters.</p></Empty>
             ) : (

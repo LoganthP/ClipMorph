@@ -93,6 +93,7 @@ function Translation() {
           if (conflict) toast("Switched to the built-in translator", "info");
         }} />
       </Line>
+      {s.translationProvider !== "none" && <Switch k="keepTranslations" title="Save translation history" hint="Finished translations are kept in your encrypted vault until you delete them. Private Mode and anything that looks secret are left out." />}
       {s.translationProvider === "builtin" && <InstalledLanguages />}
       {s.translationProvider === "libretranslate" && (
         <Line stack title="Server address" hint={s.localOnly ? "“Never send text online” is on, so this must be on this computer." : "Servers on other computers must use https."}>

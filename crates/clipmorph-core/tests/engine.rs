@@ -823,6 +823,84 @@ fn settings_persist_and_reject_nonsense() {
     assert_eq!(r.engine.settings().retention_days, 7);
 }
 
+fn translated(source: &str, result: &str) -> clipmorph_core::history::NewTranslation {
+    clipmorph_core::history::NewTranslation {
+        source: source.into(),
+        result: result.into(),
+        from: "en".into(),
+        to: "hi".into(),
+    }
+}
+
+#[test]
+fn translation_history_is_private_searchable_and_deletable() {
+    use clipmorph_core::history::Kept;
+    let r = rig(Protection::Keychain);
+    let e = &r.engine;
+    assert_eq!(
+        e.save_translation(translated("harbour lights", "बंदरगाह"))
+            .unwrap(),
+        Kept::Saved
+    );
+    e.save_translation(translated("100% sure", "पक्का")).unwrap();
+    // Saved again: moved up, not repeated.
+    e.save_translation(translated("harbour lights", "बंदरगाह की रोशनी"))
+        .unwrap();
+    let all = e.translations("", 0, 50).unwrap();
+    assert_eq!(all.total, 2);
+    assert_eq!(all.items[0].result, "बंदरगाह की रोशनी");
+    assert_eq!(e.translations("HARBOUR", 0, 50).unwrap().total, 1);
+    assert_eq!(e.translations("रोशनी", 0, 50).unwrap().total, 1);
+    // Wildcards in a search are plain text.
+    assert_eq!(e.translations("0%", 0, 50).unwrap().total, 1);
+    assert_eq!(e.translations("_", 0, 50).unwrap().total, 0);
+    assert_eq!(e.translations("", 1, 50).unwrap().items.len(), 1);
+
+    let key = "STRIPE_KEY=sk_live_51HxQ2eLkdIwHu7ixT";
+    assert_eq!(
+        e.save_translation(translated(key, "x")).unwrap(),
+        Kept::LooksSecret
+    );
+    e.set_private_mode(true).unwrap();
+    assert_eq!(
+        e.save_translation(translated("private words", "x"))
+            .unwrap(),
+        Kept::Off
+    );
+    e.set_private_mode(false).unwrap();
+    let mut s = e.settings();
+    assert!(s.keep_translations);
+    s.keep_translations = false;
+    e.update_settings(s).unwrap();
+    assert_eq!(
+        e.save_translation(translated("history is off", "x"))
+            .unwrap(),
+        Kept::Off
+    );
+    assert!(e.save_translation(translated(" ", "x")).is_err());
+    assert_eq!(e.translations("", 0, 50).unwrap().total, 2);
+    assert_eq!(
+        files_contain(r.dir.path(), b"harbour"),
+        Vec::<String>::new()
+    );
+
+    assert!(e.delete_translations(&[]).is_err());
+    assert_eq!(e.delete_translations(&[all.items[0].id]).unwrap(), 1);
+    assert_eq!(
+        e.translations("", 0, 50).unwrap().items[0].source,
+        "100% sure"
+    );
+    // Deleting clips leaves translations alone, and the other way round.
+    save(e, "a clip");
+    e.clear_history(false).unwrap();
+    assert_eq!(e.translations("", 0, 50).unwrap().total, 1);
+    save(e, "another clip");
+    assert_eq!(e.clear_translations().unwrap(), 1);
+    assert_eq!(e.overview().unwrap().total, 1);
+    e.lock().unwrap();
+    assert!(e.translations("", 0, 50).is_err());
+}
+
 // ------------------------------------------------------------------ backups
 
 #[test]
@@ -854,6 +932,9 @@ fn backup_restores_into_another_vault_and_merges() {
             Origin::Manual,
         )
         .unwrap();
+    a.engine
+        .save_translation(translated("good morning", "सुप्रभात"))
+        .unwrap();
     let out = tempfile::tempdir().unwrap();
     let file = out.path().join("my.clipmorph");
     a.engine.backup(&file, PASS, &kdf()).unwrap();
@@ -868,6 +949,7 @@ fn backup_restores_into_another_vault_and_merges() {
     save(&b.engine, "only in b");
     let rep = b.engine.restore(&file, PASS, b.dir.path()).unwrap();
     assert_eq!((rep.added, rep.already_present), (1, 1));
+    assert_eq!(b.engine.translations("morning", 0, 9).unwrap().total, 1);
     b.engine.clear_history(false).unwrap();
     let rep = b.engine.restore(&file, PASS, b.dir.path()).unwrap();
     assert_eq!(rep.added, 2);

@@ -381,6 +381,28 @@ def audit():
     w.click("Delete…")
     w.click("Delete collection", within=DIALOG)
     w.wait(lambda: len(w.ask("collections")) == 1)
+    for name in ("One", "Two", "Three"):
+        w.click("New collection")
+        w.type("Name", name)
+        w.click("Create")
+        w.wait(name)
+    w.click("Edit or rename Two")
+    w.type("Name", "Second")
+    w.click("Save", within=DIALOG)
+    w.wait("Second")
+    w.click("Delete Second")
+    w.click("Delete collection", within=DIALOG)
+    w.wait(lambda: len(w.ask("collections")) == 3)
+    w.js("document.querySelector('[aria-label=\"Select One\"]').click()")
+    time.sleep(0.2)
+    w.shot("collections-select")
+    w.click("Delete selected")
+    w.click("Delete 1 collection", within=DIALOG)
+    w.wait(lambda: len(w.ask("collections")) == 2)
+    w.click("Delete all…")
+    w.click("Delete all collections", within=DIALOG)
+    w.wait(lambda: w.ask("collections") == [])
+    step("collections: rename, delete one, delete selected, delete all")
     step("rename and delete tags, delete a collection")
 
     # Command palette and shortcuts
@@ -412,7 +434,7 @@ def audit():
     w.page("Settings")
     for label, key in (("Keep formatting", "captureRichText"), ("Capture images automatically", "captureImages"), ("Read text in new images", "ocrAutomatic"),
                        ("When something is held back", "notifySensitive"), ("When a clip is saved automatically", "notifyCaptured"),
-                       ("Also use system notifications", "notifySystem"), ("Reduce motion", "reduceMotion"), ("Keep running in the tray", "continueInTray")):
+                       ("Also use system notifications", "notifySystem"), ("Reduce motion", "reduceMotion"), ("Save translation history", "keepTranslations"), ("Keep running in the tray", "continueInTray")):
         for _ in range(2):
             was = w.ask("settings")[key]
             w.click(label, "switch")
@@ -494,11 +516,43 @@ def audit():
     had = w.ask("overview")["total"]
     w.click("Save as clip")
     w.wait(lambda: w.ask("overview")["total"] == had + 1)
+    kept = lambda: w.ask("translations", {"search": "", "offset": 0, "limit": 50})
+    w.wait(lambda: kept()["total"] == 2)  # this one and the one from the user's own server
+    assert kept()["items"][0]["result"] == hindi
+    w.js("document.querySelector('[aria-label=\"Translation history\"]').scrollIntoView()")
+    w.shot("translation-history")
+    w.type("Search translations", "bonjour")
+    w.wait(lambda: w.js("return document.querySelectorAll('[aria-label=\"Translation history\"] li').length") == 1)
+    w.click("Copy translation")
+    time.sleep(0.6)
+    assert paste() == "Bonjour the hall is booked"
+    w.click("Open again")
+    w.wait(lambda: w.js("return document.querySelector('textarea').value") == "the hall is booked")
+    w.click("Delete translation")
+    w.click("Cancel", within=DIALOG)
+    w.click("Delete translation")
+    w.click("Delete translation", within=DIALOG)
+    w.wait(lambda: kept()["total"] == 1)
+    w.type("Search translations", "")
+    w.wait("Hindi")
+    w.click("Open again")
     w.click("Swap languages")
     w.wait(lambda: w.js("return document.querySelector('textarea').value") == hindi)
     w.page("Settings")
     w.click("Remove English to Hindi")
     w.wait(lambda: not any(p["installed"] for p in w.ask("language_packs")))
+    w.page("Translate")
+    w.js("document.querySelector('[role=checkbox][aria-label=\"Select every translation shown\"]').click()")
+    w.click("Delete selected")
+    w.click("Delete translation", within=DIALOG)
+    w.wait(lambda: kept()["total"] == 0)
+    for text in ("one", "two"):
+        w.ask("save_translation", {"translation": {"source": text, "result": text, "from": "en", "to": "hi"}})
+    w.page("Privacy")
+    w.click("Delete all…")
+    w.click("Delete all translations", within=DIALOG)
+    w.wait(lambda: kept()["total"] == 0)
+    step("translation history: saved, searched, copied, reopened, deleted singly, in bulk and entirely")
     step("built-in translator: cancel, download, translate, copy, save, swap, remove")
 
     # Privacy
@@ -604,6 +658,27 @@ def audit():
     assert w.ask("overview")["total"] == count
     step("re-encrypt, switch to a passphrase, idle lock, wrong and right passphrase")
 
+    w.page("Clips")
+    w.shot("clips-delete-all")
+    w.type("Search clips", "Asha")
+    w.wait("1 clip")
+    w.click("Delete these…")
+    w.click("Keep pinned and favourites", "switch")
+    w.click("Delete 1 clip")
+    w.wait(lambda: w.ask("overview")["total"] == count - 1)
+    w.type("Search clips", "")
+    w.page("Overview")
+    w.click("Delete all…")
+    w.shot("delete-all")
+    w.click("Cancel", within=DIALOG)
+    assert w.ask("overview")["total"] == count - 1
+    pinned = w.ask("overview")["pinned"]
+    w.click("Delete all…")
+    w.click("Delete all others", within=DIALOG)
+    w.wait(lambda: w.ask("overview")["total"] < count - 1)
+    assert w.ask("overview")["pinned"] == pinned
+    step("delete what a search shows, and delete all but pinned from Overview")
+
     # A second image is queued and cancelled before it is read
     w.page("Clips")
     w.js("""window.__stop = setInterval(() => { const b = [...document.querySelectorAll('aside button')].find(b => b.innerText.trim() === 'Cancel'); if (b) { b.click(); clearInterval(window.__stop); } }, 5)""")
@@ -619,7 +694,7 @@ def audit():
     buf = io.BytesIO()
     im.save(buf, "PNG")
     copy(png=buf.getvalue())
-    w.wait(lambda: w.ask("overview")["images"] == 2)
+    w.wait(lambda: w.ask("overview")["images"] >= 1 and w.js("return !!document.querySelector('main [aria-label^=\"Image: \"]')"))
     w.js("document.querySelector('main [aria-label^=\"Image: \"]').click()")
     w.wait("Not read yet.")
     w.click("Read text", within="aside")

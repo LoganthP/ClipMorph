@@ -1,16 +1,16 @@
 # Testing report
 
-Run on 24 December 2026 against version 0.3.0.
+Run on 24 December 2026 against version 0.4.0.
 
 | Check | Where | Result |
 |---|---|---|
 | `npm ci`, typecheck, lint, build | Linux | Pass |
-| `npm test` | jsdom | 37 of 37 |
+| `npm test` | jsdom | 42 of 42 |
 | `cargo fmt --check`, `cargo clippy … -D warnings` | Linux | Pass |
-| `cargo test --workspace` | Linux, real X11 clipboard, Tesseract | 70 of 70 |
-| Same engine and clipboard tests, Windows build | Wine 9, real Win32 clipboard listener | 69 of 69; the text-recognition and real-download tests skip themselves there |
+| `cargo test --workspace` | Linux, real X11 clipboard, Tesseract | 71 of 71 |
+| Same engine and clipboard tests, Windows build | Wine 9, real Win32 clipboard listener | 70 of 70; the text-recognition and real-download tests skip themselves there |
 | End-to-end, release binary | Linux/X11 | 20 of 20 |
-| Every control and every engine command, release binary (`e2e/audit.py`) | Linux/X11 | 26 of 26 |
+| Every control and every engine command, release binary (`e2e/audit.py`) | Linux/X11 | 29 of 29 |
 | Website: every button, link, filter and download, three widths, both themes | Chromium | Pass |
 | Built-in translator, release binary, real downloads (`e2e/translate.py`) | Linux/X11 | 5 of 5 |
 | Shipped translator under the app's content policy | Chromium (WebView2's engine) | English to Hindi and Tamil, Spanish to Hindi: pass |

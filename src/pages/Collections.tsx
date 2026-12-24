@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Folder, FolderPlus, GripVertical, MoreHorizontal, P
 import { Reorder } from "motion/react";
 import { useState } from "react";
 import { useCollections, useTags } from "../components/Organise";
-import { Button, Empty, Field, IconButton, Input, Modal, PageHeader, Select } from "../components/ui";
+import { Button, Checkbox, Empty, Field, IconButton, Input, Modal, PageHeader, Select } from "../components/ui";
 import { confirmation } from "../lib/actions";
 import { KIND_LABEL, plural } from "../lib/format";
 import { api } from "../lib/ipc";
@@ -126,6 +126,7 @@ export default function Collections() {
   const [draft, setDraft] = useState<{ from: Collection[]; order: Collection[] } | null>(null);
   const [editing, setEditing] = useState<{ id: number | null; input: CollectionInput } | null>(null);
   const [tag, setTag] = useState<Tag | null>(null);
+  const [marked, setMarked] = useState<Set<number>>(new Set());
   // While dragging, show the local order; fresh data from the vault replaces it.
   const list = draft && draft.from === saved ? draft.order : saved;
 
@@ -145,26 +146,51 @@ export default function Collections() {
     run: () => attempt(() => api.deleteCollection(c.id)).then(changed),
   });
 
+  const picked = list.filter((c) => marked.has(c.id));
+  const mark = (id: number) => { const next = new Set(marked); if (!next.delete(id)) next.add(id); setMarked(next); };
+  const removeMany = (which: Collection[], everything: boolean) => confirmation.ask({
+    title: everything ? "Delete all collections?" : `Delete ${plural(which.length, "collection")}?`,
+    body: `${which.slice(0, 5).map((c) => `“${c.name}”`).join(", ")}${which.length > 5 ? ` and ${which.length - 5} more` : ""}. The clips in them stay in your history.`,
+    action: everything ? "Delete all collections" : `Delete ${plural(which.length, "collection")}`,
+    run: async () => {
+      let n = 0;
+      const ok = await attempt(async () => { for (const c of which) { await api.deleteCollection(c.id); n++; } });
+      if (ok) useApp.getState().toast(`${plural(n, "collection")} deleted`);
+      setMarked(new Set());
+      changed();
+    },
+  });
+
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[980px] px-7 py-7">
         <PageHeader title="Collections" note="Clips in a collection are kept when old history is cleaned up.">
+          {list.length > 0 && <Button tone="danger" onClick={() => removeMany(list, true)}><Trash2 size={14} />Delete all…</Button>}
           <Button onClick={() => create(true)}><WandSparkles size={15} />New smart collection</Button>
           <Button tone="primary" onClick={() => create(false)}><FolderPlus size={15} />New collection</Button>
         </PageHeader>
         {list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line"><Empty icon={<Folder size={24} />} title="No collections yet"><p>Group clips by project or topic. A smart collection fills itself from rules you choose.</p></Empty></div>
         ) : (
+          <>
+          <div className="mb-2 flex min-h-9 items-center gap-3 pl-3">
+            <Checkbox label="Select every collection" checked={picked.length === list.length ? true : picked.length ? "mixed" : false} onChange={() => setMarked(picked.length === list.length ? new Set() : new Set(list.map((c) => c.id)))} />
+            <span className="text-[13px] text-ink-2 tnum" aria-live="polite">{picked.length ? `${picked.length} selected` : plural(list.length, "collection")}</span>
+            {picked.length > 0 && <><Button small tone="danger" onClick={() => removeMany(picked, false)}><Trash2 size={13} />Delete selected</Button><Button small tone="ghost" onClick={() => setMarked(new Set())}>Clear</Button></>}
+          </div>
           <Reorder.Group axis="y" values={list} onReorder={(order) => setDraft({ from: saved, order })} className="space-y-2">
             {list.map((c, i) => (
               <Reorder.Item key={c.id} value={c} transition={timing.insert} onDragEnd={() => commit(list)}
-                className="flex items-center gap-3 rounded-xl border border-line bg-card py-2.5 pr-2.5 pl-2 shadow-slip">
+                className={`flex items-center gap-3 rounded-xl border py-2.5 pr-2.5 pl-3 shadow-slip ${marked.has(c.id) ? "border-accent-fill bg-accent-soft" : "border-line bg-card"}`}>
+                <Checkbox label={`Select ${c.name}`} checked={marked.has(c.id)} onChange={() => mark(c.id)} />
                 <GripVertical size={16} className="shrink-0 cursor-grab text-ink-3" aria-hidden="true" />
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: c.color }}>{c.smart ? <WandSparkles size={16} color="#14211b" /> : <Folder size={16} color={c.color === "#24372F" ? "#fff" : "#14211b"} />}</span>
                 <button type="button" onClick={() => browse({ collectionId: c.id })} className="min-w-0 flex-1 text-left hover:text-accent">
                   <span className="block truncate font-semibold">{c.name}</span>
                   <span className="block truncate text-[13px] text-ink-2">{plural(c.count, "clip")}{c.smart && `. ${c.rules.map(describeRule).join(c.matchAll ? " and " : " or ")}`}</span>
                 </button>
+                <IconButton label={`Edit or rename ${c.name}`} onClick={() => setEditing({ id: c.id, input: c })}><Pencil size={15} /></IconButton>
+                <IconButton label={`Delete ${c.name}`} onClick={() => remove(c)}><Trash2 size={15} /></IconButton>
                 <Menu.Root>
                   <Menu.Trigger aria-label={`More for ${c.name}`} className="grid size-8 place-items-center rounded-lg text-ink-3 hover:bg-well hover:text-ink"><MoreHorizontal size={17} /></Menu.Trigger>
                   <Menu.Portal>
@@ -179,6 +205,7 @@ export default function Collections() {
               </Reorder.Item>
             ))}
           </Reorder.Group>
+          </>
         )}
 
         <h2 className="mt-10 mb-1 text-[17px] font-semibold">Tags</h2>

@@ -41,8 +41,8 @@
 <br/>
 
 <a href="https://loganthp.github.io/ClipMorph/"><img src="https://img.shields.io/badge/Visit_the_website-69B8AE?style=for-the-badge" alt="Visit the website"/></a>
-<a href="https://github.com/LoganthP/ClipMorph/releases/download/v0.3.0/ClipMorph_0.3.0_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-E98F72?style=for-the-badge" alt="Download for Windows"/></a>
-<a href="https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.3.0_amd64.deb"><img src="https://img.shields.io/badge/Download_for_Linux-24372F?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"/></a>
+<a href="https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.4.0_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-E98F72?style=for-the-badge" alt="Download for Windows"/></a>
+<a href="https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.4.0_amd64.deb"><img src="https://img.shields.io/badge/Download_for_Linux-24372F?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"/></a>
 
 </div>
 
@@ -106,7 +106,7 @@ Text, images, tags, settings and the search index live in one SQLCipher file. It
 <td valign="top">
 
 ### 🌍 Offline translation
-Firefox's translation engine runs inside the app. No account, key or server. Each language is downloaded once.
+Firefox's translation engine runs inside the app. No account, key or server. Each language is downloaded once, and your translations are kept in a searchable **history**.
 
 </td>
 <td valign="top">
@@ -118,7 +118,7 @@ Every colour from your images, CSS and text. Find similar ones, build palettes, 
 <td valign="top">
 
 ### 🗂️ Collections and tags
-Group clips by project. **Smart collections** fill themselves from rules you choose.
+Group clips by project. **Smart collections** fill themselves from rules you choose. Delete one, several or all at once.
 
 </td>
 </tr>
@@ -182,8 +182,8 @@ Light, dark or system theme, four accents, two list densities and reduced motion
 
 | System | Download | What has been tested |
 | :--- | :--- | :--- |
-| **Windows 10 / 11**, 64-bit | [`ClipMorph_0.3.0_x64-setup.exe`](https://github.com/LoganthP/ClipMorph/releases/download/v0.3.0/ClipMorph_0.3.0_x64-setup.exe) | Engine and installer under Wine. The window has been seen on real Windows |
-| **Debian / Ubuntu**, X11 | [`ClipMorph_0.3.0_amd64.deb`](https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.3.0_amd64.deb) | The whole app, end to end |
+| **Windows 10 / 11**, 64-bit | [`ClipMorph_0.4.0_x64-setup.exe`](https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.4.0_x64-setup.exe) | Engine and installer under Wine. The window has been seen on real Windows |
+| **Debian / Ubuntu**, X11 | [`ClipMorph_0.4.0_amd64.deb`](https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.4.0_amd64.deb) | The whole app, end to end |
 | **Debian / Ubuntu**, Wayland | the same `.deb` | Saving by hand only, because Wayland blocks background clipboard access. Not run there yet |
 | **macOS 11+** | [build from source](#-build-it-yourself) | Not run on a Mac yet |
 
@@ -196,7 +196,7 @@ Light, dark or system theme, four accents, two list densities and reduced motion
 **Linux**
 
 ```bash
-sudo apt install ./ClipMorph_0.3.0_amd64.deb
+sudo apt install ./ClipMorph_0.4.0_amd64.deb
 sudo apt install tesseract-ocr   # optional: reads text in images
 ```
 
@@ -238,7 +238,7 @@ SHA-256 checksums for both downloads are on the [website](https://loganthp.githu
 
 ## 🏗️ Architecture
 
-A thin **Tauri 2** shell sits around a **Rust engine**. The React interface has no file, network, shell or clipboard permission of its own. It can only call the engine's 67 declared commands.
+A thin **Tauri 2** shell sits around a **Rust engine**. The React interface has no file, network, shell or clipboard permission of its own. It can only call the engine's 71 declared commands.
 
 ```mermaid
 flowchart TB
@@ -249,7 +249,7 @@ flowchart TB
     end
 
     subgraph SHELL["Desktop shell · src-tauri/"]
-        IPC["67 typed commands<br/>each granted explicitly"]
+        IPC["71 typed commands<br/>each granted explicitly"]
         TRAY["Window · tray · autostart<br/>file dialogs · global shortcut"]
     end
 
@@ -531,13 +531,13 @@ It copies the files in and updates the version, links and checksums, here and on
 
 ## 🧪 Testing
 
-| Check | Result for 0.3.0 |
+| Check | Result for 0.4.0 |
 | :--- | :--- |
-| Interface tests | 37 of 37 |
-| Engine and clipboard tests on Linux | 70 of 70 |
-| The same tests, Windows build under Wine | 69 of 69 (text recognition and the real language download skip themselves) |
+| Interface tests | 42 of 42 |
+| Engine and clipboard tests on Linux | 71 of 71 |
+| The same tests, Windows build under Wine | 70 of 70 (text recognition and the real language download skip themselves) |
 | Real app, end to end on Linux | 20 of 20, including no network connections |
-| Every control and engine command on Linux | 26 of 26 |
+| Every control and engine command on Linux | 29 of 29 |
 | Offline translation with real downloads on Linux | 5 of 5 |
 
 See the [testing report](docs/TESTING.md) for what isn't covered.

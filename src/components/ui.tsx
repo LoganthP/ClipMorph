@@ -3,7 +3,7 @@ import * as RSelect from "@radix-ui/react-select";
 import * as RSwitch from "@radix-ui/react-switch";
 import * as RTooltip from "@radix-ui/react-tooltip";
 import clsx from "clsx";
-import { Check, ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, Minus, X } from "lucide-react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { pressable, timing } from "../lib/motion";
@@ -58,6 +58,15 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
       className="relative h-6 w-10.5 shrink-0 rounded-full bg-well shadow-press transition-colors duration-160 data-[state=checked]:bg-accent-fill disabled:opacity-45">
       <RSwitch.Thumb className="block size-4.5 translate-x-[3px] rounded-full bg-ink-3 shadow-slip transition-[translate,background] duration-160 data-[state=checked]:translate-x-[21px] data-[state=checked]:bg-[#fffefa]" />
     </RSwitch.Root>
+  );
+}
+
+export function Checkbox({ checked, onChange, label }: { checked: boolean | "mixed"; onChange: () => void; label: string }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} aria-label={label} onClick={onChange}
+      className={clsx("mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-md border transition-colors duration-120", checked ? "border-accent-fill bg-accent-fill text-on-fill" : "border-line bg-card hover:border-ink-3")}>
+      {checked === "mixed" ? <Minus size={13} strokeWidth={3} /> : checked && <Check size={13} strokeWidth={3} />}
+    </button>
   );
 }
 

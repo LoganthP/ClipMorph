@@ -108,6 +108,16 @@ pub const MIGRATIONS: &[&str] = &[
       DELETE FROM clips_tri WHERE rowid = old.id;
     END;
     "#,
+    // 3: finished translations
+    r#"
+    CREATE TABLE translations(
+      id INTEGER PRIMARY KEY,
+      source TEXT NOT NULL, result TEXT NOT NULL,
+      from_lang TEXT NOT NULL, to_lang TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX translations_recent ON translations(created_at);
+    "#,
 ];
 
 pub fn open_file(path: &Path, key: &Key) -> Result<Connection> {

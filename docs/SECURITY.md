@@ -32,6 +32,8 @@ Changing the key stores the new key first, then rewrites the database, then reti
 
 Detection is pattern-based and best effort. It will miss secrets with no recognisable shape and sometimes flag harmless text.
 
+- Translation history follows the same rules: nothing is saved in Private Mode or when either side looks secret.
+
 ## Untrusted input
 
 Clipboard HTML is reduced to a small set of formatting tags with `ammonia`, then shown in an iframe with an empty `sandbox`. ESLint forbids `dangerouslySetInnerHTML`. The CSP blocks remote content. Images decode with size and memory limits. SQL values are always bound. Links open only when you press the button, and only by clip id.

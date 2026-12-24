@@ -444,6 +444,28 @@ fn merge(v: &mut Vault, source: &Connection) -> Result<RestoreReport> {
         organise::refresh_tag_index(&tx, "SELECT ?1", id)?;
         report.added += 1;
     }
+    let mut st = source.prepare(
+        "SELECT source, result, from_lang, to_lang, created_at FROM translations ORDER BY created_at",
+    )?;
+    let mut rows = st.query([])?;
+    while let Some(r) = rows.next()? {
+        let t = crate::history::NewTranslation {
+            source: r.get(0)?,
+            result: r.get(1)?,
+            from: r.get(2)?,
+            to: r.get(3)?,
+        };
+        let known: bool = tx
+            .prepare_cached(
+                "SELECT EXISTS(SELECT 1 FROM translations WHERE source = ?1 AND from_lang = ?2 AND to_lang = ?3)",
+            )?
+            .query_row((&t.source, &t.from, &t.to), |r| r.get(0))?;
+        if !known {
+            crate::history::insert(&tx, &t, r.get(4)?)?;
+        }
+    }
+    drop(rows);
+    drop(st);
     let mut st = source.prepare("SELECT name FROM excluded_apps")?;
     let mut rows = st.query([])?;
     while let Some(r) = rows.next()? {

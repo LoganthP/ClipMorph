@@ -5,6 +5,7 @@ use crate::{shell, App};
 use clipmorph_core::{
     backup::RestoreReport,
     crypto::KdfParams,
+    history::{Kept, NewTranslation, TranslationPage},
     ocr::{self, OcrStatus},
     organise::{Collection, CollectionInput, Tag},
     packs::Pack,
@@ -479,6 +480,31 @@ pub async fn prepare_translation(
 #[tauri::command]
 pub async fn send_translation(app: State<'_, App>, ticket: String) -> Reply<String> {
     run(&app, move |e| e.send_translation(&ticket)).await
+}
+
+#[tauri::command]
+pub async fn save_translation(app: State<'_, App>, translation: NewTranslation) -> Reply<Kept> {
+    run(&app, move |e| e.save_translation(translation)).await
+}
+
+#[tauri::command]
+pub async fn translations(
+    app: State<'_, App>,
+    search: String,
+    offset: u32,
+    limit: u32,
+) -> Reply<TranslationPage> {
+    run(&app, move |e| e.translations(&search, offset, limit)).await
+}
+
+#[tauri::command]
+pub async fn delete_translations(app: State<'_, App>, ids: Vec<i64>) -> Reply<usize> {
+    run(&app, move |e| e.delete_translations(&ids)).await
+}
+
+#[tauri::command]
+pub async fn clear_translations(app: State<'_, App>) -> Reply<usize> {
+    run(&app, |e| e.clear_translations()).await
 }
 
 #[tauri::command]

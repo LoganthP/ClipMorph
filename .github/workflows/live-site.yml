@@ -57,7 +57,7 @@ jobs:
               const data=require('fs').readFileSync(await d.path())
               console.log(d.suggestedFilename(),data.length,hash(data))
               assert(data.length>1000)
-              if(d.suggestedFilename().endsWith('.exe'))assert.equal(hash(data),'2ec5c59e5043bb62bd8958303d93e8fd0c104cb7f459e37b49048b93c37f2fd6')
+              if(d.suggestedFilename().endsWith('.exe'))assert.equal(hash(data),'32ee2980f9369c4e1db9d177f83e1b390a299023aeba2a43043558b66e56553e')
             })
             await browser.close()
             assert.deepEqual(errors,[])
