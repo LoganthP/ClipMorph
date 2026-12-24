@@ -30,11 +30,11 @@ jobs:
             const check=async(name,fn)=>{try{await fn();console.log('PASS',name)}catch(e){errors.push(name);console.error(name,e.message)}}
             const url='https://loganthp.github.io/ClipMorph/'
             for(let i=0;i<12;i++){
-              await p.goto(url+'?check='+process.env.GITHUB_RUN_ID+'-'+i)
+              await p.goto(i===0 ? url : url+'?check='+process.env.GITHUB_RUN_ID+'-'+i)
               if(await q('a[href$="ClipMorph_0.4.0_x64-setup.exe"]').count()) break
               await new Promise(resolve=>setTimeout(resolve,5000))
             }
-            await check('skip',async()=>{await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForURL('**/#main')})
+            await check('skip',async()=>{await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForURL(u=>u.hash==='#main' && u.pathname==='/ClipMorph/')})
             for(const a of await q('a[href^="#"]:not(.skip)').all())await check(await a.innerText(),async()=>{let h=await a.getAttribute('href');await a.click();assert(p.url().endsWith(h));assert.equal(await q(h).count(),1)})
             for(const g of ['kinds','samples','langs'])await check(g,async()=>{for(const b of await q('#'+g+' button').all()){await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true')}})
             await check('swatches',async()=>{
