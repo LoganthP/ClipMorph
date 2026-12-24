@@ -1,0 +1,25 @@
+name: Verify published Windows v0.4.0
+on:
+  push:
+    branches: [release/windows-v0.4.0]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 985496f0a2e5844c9c585e4195423dba8dabcbf4
+          sparse-checkout: website/downloads
+      - working-directory: website/downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          exe=ClipMorph_0.4.0_x64-setup.exe
+          hash=32ee2980f9369c4e1db9d177f83e1b390a299023aeba2a43043558b66e56553e
+          echo "$hash  $exe" | sha256sum -c -
+          file "$exe" | grep PE32
+          curl -fsSL --retry 4 --retry-all-errors "https://github.com/LoganthP/ClipMorph/releases/download/v0.4.0/$exe" -o /tmp/download.exe
+          echo "$hash  /tmp/download.exe" | sha256sum -c -
+          gh release view v0.4.0 --json url,assets,isDraft

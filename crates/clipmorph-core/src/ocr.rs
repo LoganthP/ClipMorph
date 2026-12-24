@@ -288,7 +288,9 @@ mod windows_ocr {
         }
         let (w, h) = buf.dimensions();
         let mut bgra = buf.into_raw();
-        bgra.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
+        for p in bgra.as_chunks_mut::<4>().0 {
+            p.swap(0, 2);
+        }
         let writer = DataWriter::new().map_err(fail)?;
         writer.WriteBytes(&bgra).map_err(fail)?;
         let buffer = writer.DetachBuffer().map_err(fail)?;

@@ -43,7 +43,11 @@ foreach ($i in 1..60) {
   Start-Sleep -Seconds 1
   $app.Refresh()
   if ($app.HasExited) { throw "ClipMorph exited early with $($app.ExitCode)" }
-  if ($app.MainWindowHandle -ne 0 -and $app.Responding) { $opened = $true; break }
+  if ($app.MainWindowHandle -ne 0 -and $app.Responding) {
+    $opened = $true
+    if ($app.MainWindowTitle -eq "ClipMorph") { break }
+    Write-Host "Waiting for ClipMorph title, observed '$($app.MainWindowTitle)'"
+  }
 }
 Check $opened "the window opens"
 Check ($app.MainWindowTitle -eq "ClipMorph") "the window title is ClipMorph"
