@@ -41,8 +41,8 @@
 <br/>
 
 <a href="https://loganthp.github.io/ClipMorph/"><img src="https://img.shields.io/badge/Visit_the_website-69B8AE?style=for-the-badge" alt="Visit the website"/></a>
-<a href="https://github.com/LoganthP/ClipMorph/raw/main/website/downloads/ClipMorph_0.3.0_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-E98F72?style=for-the-badge" alt="Download for Windows"/></a>
-<a href="https://github.com/LoganthP/ClipMorph/raw/main/website/downloads/ClipMorph_0.3.0_amd64.deb"><img src="https://img.shields.io/badge/Download_for_Linux-24372F?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"/></a>
+<a href="https://github.com/LoganthP/ClipMorph/releases/download/v0.3.0/ClipMorph_0.3.0_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-E98F72?style=for-the-badge" alt="Download for Windows"/></a>
+<a href="https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.3.0_amd64.deb"><img src="https://img.shields.io/badge/Download_for_Linux-24372F?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux"/></a>
 
 </div>
 
@@ -182,8 +182,8 @@ Light, dark or system theme, four accents, two list densities and reduced motion
 
 | System | Download | What has been tested |
 | :--- | :--- | :--- |
-| **Windows 10 / 11**, 64-bit | [`ClipMorph_0.3.0_x64-setup.exe`](https://github.com/LoganthP/ClipMorph/raw/main/website/downloads/ClipMorph_0.3.0_x64-setup.exe) | Engine and installer under Wine. The window has been seen on real Windows |
-| **Debian / Ubuntu**, X11 | [`ClipMorph_0.3.0_amd64.deb`](https://github.com/LoganthP/ClipMorph/raw/main/website/downloads/ClipMorph_0.3.0_amd64.deb) | The whole app, end to end |
+| **Windows 10 / 11**, 64-bit | [`ClipMorph_0.3.0_x64-setup.exe`](https://github.com/LoganthP/ClipMorph/releases/download/v0.3.0/ClipMorph_0.3.0_x64-setup.exe) | Engine and installer under Wine. The window has been seen on real Windows |
+| **Debian / Ubuntu**, X11 | [`ClipMorph_0.3.0_amd64.deb`](https://loganthp.github.io/ClipMorph/downloads/ClipMorph_0.3.0_amd64.deb) | The whole app, end to end |
 | **Debian / Ubuntu**, Wayland | the same `.deb` | Saving by hand only, because Wayland blocks background clipboard access. Not run there yet |
 | **macOS 11+** | [build from source](#-build-it-yourself) | Not run on a Mac yet |
 
