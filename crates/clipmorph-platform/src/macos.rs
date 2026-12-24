@@ -24,10 +24,11 @@ impl Listener {
     pub fn start(on_change: impl Fn() + Send + 'static) -> Result<Self> {
         let stop = Arc::new((Mutex::new(false), Condvar::new()));
         let signal = stop.clone();
+        // Snapshot before returning so a copy immediately after resume is never the baseline.
+        let mut last = change_count();
         let thread = std::thread::Builder::new()
             .name("clipboard-listener".into())
             .spawn(move || {
-                let mut last = change_count();
                 let (lock, cvar) = &*signal;
                 let mut stopped = lock.lock().unwrap_or_else(|e| e.into_inner());
                 while !*stopped {
