@@ -24,7 +24,7 @@ jobs:
           python3 - <<'PY'
           import hashlib, re, pathlib
           html = pathlib.Path('index.html').read_text()
-          pairs = re.findall(r'href="(downloads/[^"]+)"[^>]*>[^<]*</a>\s*<button [^>]*data-sum="(\w+)"', html)
+          pairs = re.findall(r'href="(downloads/[^"]+)"[^>]*>.*?</a>\s*<button [^>]*data-sum="(\w+)"', html)
           assert len(pairs) == 2
           for path, expected in pairs:
               assert hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest() == expected, path
