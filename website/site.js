@@ -262,7 +262,21 @@
   const apart = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
   const swatches = $("swatches");
   swatches.innerHTML = COLOURS.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="false"></button>`).join("");
-  const pickColour = (hex, focus) => {
+  const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  /** Whichever text colour reads better on this one. */
+  const ink = (hex) => (light(hex) > 0.18 ? "#14211b" : "#ffffff");
+  /** The picked colour spreads from the point that was pressed until it fills the sheet. */
+  const flood = (hex, x, y) => {
+    const sheet = $("colour-sheet"), wave = $("wave"), box = sheet.firstElementChild.getBoundingClientRect();
+    const paint = () => { sheet.style.setProperty("--pick", hex); wave.getAnimations?.().forEach((a) => a.cancel()); };
+    document.getElementById("colours").dataset.ground = hex;
+    sheet.style.setProperty("--on-pick", ink(hex));
+    if (still.matches || x === undefined) return paint();
+    wave.style.background = hex;
+    const at = `${x - box.left}px ${y - box.top}px`, run = wave.animate([{ clipPath: `circle(0px at ${at})` }, { clipPath: `circle(${Math.hypot(box.width, box.height)}px at ${at})` }], { duration: 850, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+    run.finished.then(paint).catch(() => {});
+  };
+  const pickColour = (hex, focus, x, y) => {
     const all = [...swatches.children], was = new Map(all.map((e) => [e, e.getBoundingClientRect()]));
     all.sort((a, b) => apart(hex, a.dataset.c) - apart(hex, b.dataset.c));
     swatches.append(...all);
@@ -271,12 +285,16 @@
       const a = was.get(e), b = e.getBoundingClientRect();
       if (a.left !== b.left || a.top !== b.top) animate(e, [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }], { duration: 420, delay: Math.min(i * 7, 160), easing: ease, fill: "backwards" });
     });
-    $("picked").style.background = hex;
+    flood(hex, x, y);
     $("picked-name").textContent = hex;
     if (focus) all[0].focus({ preventScroll: true });
   };
-  swatches.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pickColour(b.dataset.c, true); });
-  pickColour("#69B8AE");
+  swatches.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+    const r = b.getBoundingClientRect();
+    pickColour(b.dataset.c, true, e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+    follow();
+  });
+  pickColour("#9CC7F2");
   $("copy-hex").addEventListener("click", () => { const c = $("picked-name").textContent; void toClipboard(c); void capture(c); });
 
   // ---- Translate. These are the app's real results for the sentence shown.
@@ -292,18 +310,40 @@
     const target = $("target");
     target.lang = code;
     target.innerHTML = RESULTS[code][1].split(/(?<=\s)/).map((w) => `<span>${esc(w)}</span>`).join("");
-    [...target.children].forEach((e, i) => animate(e, [{ opacity: 0, transform: "rotateX(80deg) translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 26, easing: ease, fill: "backwards" }));
+    [...target.children].forEach((e, i) => animate(e, [{ opacity: 0, transform: "rotateX(-95deg) translateY(.5em)" }, { opacity: 1, transform: "none" }], { duration: 620, delay: i * 38, easing: ease, fill: "backwards" }));
   };
   pickers($("langs"), Object.entries(RESULTS).map(([k, v]) => [k, v[0]]), "hi", say);
   say("hi");
 
   // ---- Privacy: drag to compare
   $("plain").innerHTML = ["Book the harbour hall for the spring festival", "#69B8AE", "https://example.com/rota"].map((t) => { const c = classify(t); return `<div class="clip">${tile(c)}<div><b>${esc(c.title)}</b><small>${esc(c.note)}</small></div></div>`; }).join("");
-  const noise = crypto.getRandomValues(new Uint8Array(1900));
-  $("cipher").textContent = [...noise].map((b) => b.toString(16).padStart(2, "0")).join(" ");
+  // The noise is live: a few characters change on every frame while it is on screen.
+  const canvas = $("cipher"), pen = canvas.getContext("2d"), HEX = "0123456789abcdef";
+  const CELL = [15, 24], TINT = ["#1f5a52", "#2f8177", "#69b8ae", "#afc6b2"];
+  let cols = 0, rows = 0;
+  const cell = () => {
+    const c = (Math.random() * cols) | 0, r = (Math.random() * rows) | 0;
+    pen.clearRect(c * CELL[0], r * CELL[1], ...CELL);
+    if (c % 3 === 2) return;
+    pen.fillStyle = TINT[(Math.random() ** 2 * 4) | 0];
+    pen.fillText(HEX[(Math.random() * 16) | 0], c * CELL[0] + 3, r * CELL[1] + 18);
+  };
+  const size = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+    if (!w) return;
+    canvas.width = w * d; canvas.height = h * d;
+    pen.scale(d, d);
+    pen.font = "500 16px 'JetBrains Mono Variable', monospace";
+    cols = Math.ceil(w / CELL[0]); rows = Math.ceil(h / CELL[1]);
+    for (let i = 0; i < cols * rows * 5; i++) cell();
+  };
+  new ResizeObserver(size).observe(canvas);
+  document.fonts?.ready.then(size);
+  let noisy = false;
+  const churn = () => { if (!noisy) return; for (let i = 0; i < 46; i++) cell(); requestAnimationFrame(churn); };
+  new IntersectionObserver(([e]) => { const on = e.isIntersecting && !still.matches; if (on && !noisy) { noisy = true; churn(); } noisy = on; }).observe(canvas);
   const reveal = $("reveal"), setReveal = (v) => $("compare").style.setProperty("--at", `${v}%`);
-  let touched = false;
-  reveal.addEventListener("input", () => { touched = true; setReveal(reveal.value); });
+    reveal.addEventListener("input", () => { reveal.dataset.touched = "1"; setReveal(reveal.value); });
 
   // ---- Screenshots
   const SHOTS = [["clips", "Clips, with a code snippet open"], ["image-details", "Text found inside an image, and its palette"], ["colours", "Every colour you've saved"], ["palette-dark", "Ctrl K finds clips and runs commands"], ["collections", "Collections, including ones that fill themselves"], ["overview-dark", "Overview, in the dark theme"], ["privacy", "Everything about capture and secrets in one place"]];
@@ -327,36 +367,26 @@
 
   // ---- The paper tab follows the section being read
   const links = [...document.querySelectorAll(".bar nav a")], tab = document.querySelector(".tab");
-  const sections = [...document.querySelectorAll("main section")];
-  const follow = () => {
-    const line = innerHeight * 0.35;
+  const marks = [...document.querySelectorAll(".at")];
+  function follow() {
+    const line = innerHeight * 0.4;
     const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    const here = end ? sections.at(-1) : sections.findLast((s) => s.getBoundingClientRect().top <= line);
+    const here = end ? marks.at(-1) : marks.findLast((m) => m.getBoundingClientRect().top <= line);
     const a = links.find((l) => l.hash === `#${here?.id}`);
     for (const l of links) if (l === a) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current");
     tab.style.opacity = a ? 1 : 0;
-    if (a) { tab.style.width = `${a.offsetWidth}px`; tab.style.transform = `translateX(${a.offsetLeft}px)`; }
-  };
+    if (!a) return;
+    const nav = tab.parentElement.style;
+    nav.setProperty("--here", here.dataset.ground);
+    nav.setProperty("--tab-ink", ink(here.dataset.ground));
+    tab.classList.toggle("night", light(here.dataset.ground) < 0.05);
+    tab.style.width = `${a.offsetWidth}px`;
+    tab.style.transform = `translateX(${a.offsetLeft}px)`;
+  }
   addEventListener("scroll", follow, { passive: true });
   addEventListener("resize", follow);
   document.fonts?.ready.then(follow);
   follow();
-
-  // The compare edge sweeps once when first seen, to show that it moves.
-  const watcher = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    watcher.disconnect();
-    if (still.matches) return;
-    const t0 = performance.now();
-    const sweep = (t) => {
-      const p = Math.min(1, (t - t0) / 1300);
-      if (touched) return;
-      setReveal(100 - 42 * (1 - (1 - p) ** 3));
-      if (p < 1) requestAnimationFrame(sweep);
-    };
-    requestAnimationFrame(sweep);
-  }, { threshold: 0.5 });
-  watcher.observe($("compare"));
 
   // ---- Downloads
   const agent = navigator.userAgent;
